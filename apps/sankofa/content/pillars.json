@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "nigerian-political-history",
+    "name": "Nigerian political history",
+    "description": "Independence, the republics, coups, the civil war, military rule, the return to democracy, key elections and leaders.",
+    "sort_order": 1
+  },
+  {
+    "slug": "african-history",
+    "name": "African history",
+    "description": "Ancient kingdoms and empires, trade, colonialism and independence movements across the whole continent.",
+    "sort_order": 2
+  },
+  {
+    "slug": "african-proverbs",
+    "name": "African proverbs",
+    "description": "Proverbs from many peoples and languages, with their meaning and the story behind them.",
+    "sort_order": 3
+  },
+  {
+    "slug": "great-africans",
+    "name": "Great Africans",
+    "description": "Leaders, scientists, artists, athletes and entrepreneurs, past and present.",
+    "sort_order": 4
+  },
+  {
+    "slug": "phrase-a-day",
+    "name": "Phrase a day",
+    "description": "Everyday phrases in Yoruba, Igbo, Hausa, Swahili and more, voiced by native speakers.",
+    "sort_order": 5
+  }
+]
