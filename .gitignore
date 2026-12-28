@@ -1,0 +1,33 @@
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+.DS_Store
+
+# Secrets never go in git. .env.example lists the names.
+.env
+.env.*
+!.env.example
+
+# Native folders are generated
+/apps/*/ios
+/apps/*/android
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+
+# Media stays out of git. JSON and Markdown stay in.
+/apps/*/content/**/*.mp4
+/apps/*/content/**/*.mov
+/apps/*/content/**/*.m4a
+/apps/*/content/**/*.mp3
+/apps/*/content/**/*.wav
+/apps/*/content/**/*.jpg
+/apps/*/content/**/*.jpeg
+/apps/*/content/**/*.png
+/apps/*/content/**/*.webp
