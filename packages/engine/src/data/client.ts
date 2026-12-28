@@ -6,9 +6,18 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * identifier, because a user may be under 13.
  */
 export function createContentClient(url: string, publishableKey: string): SupabaseClient {
-  return createClient(url, publishableKey, {
+  return createClient(sameOrigin(url), publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
+}
+
+/**
+ * On the web, a URL that starts with "/" means "the site this page came from".
+ * The static web demo uses it so one build works on any domain.
+ */
+function sameOrigin(url: string): string {
+  if (!url.startsWith('/') || typeof window === 'undefined' || !window.location?.origin) return url;
+  return window.location.origin + url.replace(/\/+$/, '');
 }
 
 /** Media columns store keys, not URLs. */

@@ -39,7 +39,8 @@
     "ios": "node --env-file-if-exists=../../.env.local node_modules/expo/bin/cli start --ios",
     "web": "node --env-file-if-exists=../../.env.local node_modules/expo/bin/cli start --web",
     "export:web": "node --env-file-if-exists=../../.env.local node_modules/expo/bin/cli export -p web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "export:demo": "EXPO_PUBLIC_SUPABASE_URL=/ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=demo EXPO_PUBLIC_MEDIA_BASE_URL=/media node --env-file-if-exists=../../.env.local node_modules/expo/bin/cli export -p web && cp -R ../../packages/content-tools/dev/demo-site/. dist/"
   },
   "private": true
 }

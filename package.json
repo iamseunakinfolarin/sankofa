@@ -12,6 +12,7 @@
     "content:ingest": "pnpm --filter @prime-sphere/content-tools exec tsx src/cli.ts ingest",
     "content:publish": "pnpm --filter @prime-sphere/content-tools exec tsx src/cli.ts publish",
     "content:check": "pnpm --filter @prime-sphere/content-tools exec tsx src/cli.ts check",
-    "db:migrate": "npx supabase@3.8.0 db push --workdir packages/engine"
+    "db:migrate": "npx supabase@3.8.0 db push --workdir packages/engine",
+    "demo:web": "pnpm --filter ./apps/sankofa run export:demo"
   }
 }

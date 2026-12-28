@@ -57,12 +57,17 @@ npm run content:ingest -- apps/sankofa/content
 npm run content:publish -- <slug>            # or <type>:<slug>; add --undo to unpublish
 npm run content:check
 pnpm db:migrate                              # supabase db push; link the project first
+pnpm demo:web                                # static web demo with placeholder Shorts (what Vercel builds)
 ```
 
 - Database tests need any Postgres server to create a throwaway database on:
   `TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres pnpm test`. Without it they are skipped.
 - Install Expo libraries with `npx expo install <pkg>` from `apps/sankofa` so versions match the SDK, then add the same version to `packages/engine` `devDependencies` and `peerDependencies` if the engine imports it.
 - Builds use EAS (from Phase 6). Phase 1 to 5 run in Expo Go; every library so far is included in it.
+
+## Web demo
+
+`pnpm demo:web` exports the web build and copies `packages/content-tools/dev/demo-site/` into it: a static copy of the Shorts feed and three placeholder clips. It needs no Supabase or R2, and `vercel.json` deploys it. It is for trying the app in a browser, not a product: the clips are test cards. Regenerate the demo files with `tsx dev/build-demo-site.ts <local postgres url>` from `packages/content-tools` after a schema or player change. In the demo, `EXPO_PUBLIC_SUPABASE_URL=/` means "this same site" (web only).
 
 ## Publishing rules (enforced by database triggers)
 

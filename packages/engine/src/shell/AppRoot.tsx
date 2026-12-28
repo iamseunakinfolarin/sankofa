@@ -1,3 +1,4 @@
+import { Platform, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
@@ -7,8 +8,8 @@ import { AppProvider, type AppConfig } from '../config/app';
 export function AppRoot({ app }: { app: AppConfig }) {
   const [loaded, error] = useFonts(app.fonts);
   if (!loaded && !error) return null;
-  const { light, fonts } = app.theme;
-  return (
+  const { light, dark, fonts } = app.theme;
+  const content = (
     <AppProvider app={app}>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
@@ -26,5 +27,12 @@ export function AppRoot({ app }: { app: AppConfig }) {
       </Stack>
       <StatusBar style="auto" />
     </AppProvider>
+  );
+  if (Platform.OS !== 'web') return content;
+  // In a desktop browser, keep the app phone-shaped instead of stretching 9:16 video across the window.
+  return (
+    <View style={{ flex: 1, alignItems: 'center', backgroundColor: dark.background }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 480 }}>{content}</View>
+    </View>
   );
 }
