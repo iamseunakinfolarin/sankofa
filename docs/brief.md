@@ -1,4 +1,4 @@
-Cross check this:# Sankofa app brief
+# Sankofa app brief
 
 For Claude Code. Owner: Seun Akinfolarin. Written 24 December 2026.
 
