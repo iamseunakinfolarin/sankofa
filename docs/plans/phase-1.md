@@ -162,7 +162,7 @@ I cannot run an iPhone simulator or reach a phone from here. Every Phase 1 libra
 ## 8. What I need from Seun
 
 1. **Approval of this plan**, especially section 1.
-2. **The GitHub repo.** `iamseunakinfolarin/sankofa-app` does not exist yet, or Claude's GitHub access does not cover it. Until it does, nothing can be pushed and work in this session is temporary.
+2. **The GitHub repo.** Done: the repo is `iamseunakinfolarin/sankofa` (the brief said `sankofa-app`).
 3. **A Supabase project for this app.** The account has only `bible-shorts`, which I will not touch. I can create a `sankofa` project through the Supabase connection if Seun says yes (it adds a monthly compute charge), or he can create it.
 4. **An R2 bucket with a custom domain**, and its four `R2_*` values saved as secrets in this environment's settings (not in chat). The environment also has to allow the R2 upload host.
 5. **Three sample Shorts**, each with video, poster, captions and sources. If they are not ready, I can generate three plain placeholder clips (title cards with timed captions, clearly marked as test files) to prove the pipeline, and swap in real ones later.

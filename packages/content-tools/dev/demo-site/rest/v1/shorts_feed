@@ -1,0 +1,77 @@
+[
+  {
+    "id": "71eddaba-db97-4776-b425-5acbe65569e1",
+    "slug": "test-short-1",
+    "title": "Test Short 1",
+    "description": "A placeholder clip that proves the pipeline. Not real content.",
+    "is_dramatized": false,
+    "duration_ms": 12000,
+    "video_key": "paid/shorts/test-short-1/video.f20c09ab988f.mp4",
+    "poster_key": "public/shorts/test-short-1/poster.714443fbfb55.jpg",
+    "captions_key": "public/shorts/test-short-1/captions.97b658a42a8d.json",
+    "sort_order": 1,
+    "published_at": "2026-12-28T21:39:47.178Z",
+    "pillar_slug": "nigerian-political-history",
+    "pillar_name": "Nigerian political history",
+    "story_slug": null,
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source 1 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      }
+    ]
+  },
+  {
+    "id": "9093494e-a948-4561-9eb0-16fb0836c082",
+    "slug": "test-short-2",
+    "title": "Test Short 2",
+    "description": "A placeholder clip that proves the pipeline. Not real content.",
+    "is_dramatized": true,
+    "duration_ms": 12000,
+    "video_key": "paid/shorts/test-short-2/video.f91a9bfd1bce.mp4",
+    "poster_key": "public/shorts/test-short-2/poster.7200d85b0364.jpg",
+    "captions_key": "public/shorts/test-short-2/captions.eab7b0ebaba7.json",
+    "sort_order": 2,
+    "published_at": "2026-12-28T21:39:47.185Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "story_slug": null,
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source 2 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      }
+    ]
+  },
+  {
+    "id": "18e29b51-942c-4ffe-a7fc-0d09ca185729",
+    "slug": "test-short-3",
+    "title": "Test Short 3",
+    "description": "A placeholder clip that proves the pipeline. Not real content.",
+    "is_dramatized": false,
+    "duration_ms": 12000,
+    "video_key": "paid/shorts/test-short-3/video.b66c7f2079b9.mp4",
+    "poster_key": "public/shorts/test-short-3/poster.c471908df4b5.jpg",
+    "captions_key": "public/shorts/test-short-3/captions.0f128a32501b.json",
+    "sort_order": 3,
+    "published_at": "2026-12-28T21:39:47.188Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "story_slug": null,
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source 3 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      }
+    ]
+  }
+]
