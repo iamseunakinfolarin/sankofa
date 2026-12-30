@@ -5,3 +5,8 @@ export { AppTabs } from './shell/AppTabs';
 export { PlaceholderScreen } from './shell/PlaceholderScreen';
 export { ShortsScreen } from './shorts/ShortsScreen';
 export { activeCue, parseCaptions, type CaptionCue, type Captions } from './shorts/captions';
+export { ShortScreen } from './shorts/ShortScreen';
+export { StoriesScreen } from './stories/StoriesScreen';
+export { CollectionScreen } from './stories/CollectionScreen';
+export { StoryScreen } from './stories/StoryScreen';
+export { ProfileScreen } from './profile/ProfileScreen';

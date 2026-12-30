@@ -1,6 +1,6 @@
 # Phase 2 plan: Stories
 
-Status: waiting for approval. No application code is written until this is approved.
+Status: approved 30 December 2026 and built. Section 9 lists what changed during the build.
 
 From the brief: "Collections, the reader, sources section, offline cache, linked content, save and share quotes."
 Done when: "A sample collection reads offline after first open, and each story shows its sources and linked Short."
@@ -107,3 +107,15 @@ The brief asks Seun for one collection of five stories with sources. Until it ar
 | A cover image for the collection, with its source and licence (or marked as an illustration) | The library |
 | Supabase project and R2 bucket | The phone check for Phases 1 and 2 |
 | Who reviews and signs off stories, and who does the legal read for political history | Before any real story is published |
+
+## 9. What changed during the build
+
+- **People.** Stories tag people, so `people.json` is ingested now with basic fields (name, dates, living or not, country). Portraits and profile pages stay in Phase 3. A tagged person shows on a story only once that person is published.
+- **Living people, enforced twice.** The ingest refuses a story that tags a living person without `needs_legal_review: true`, and the database refuses to publish such a story without a legal read date, even if the flag is cleared by hand.
+- **"Read the full story" on Shorts.** The brief asks for it under the video (section 7). It could not exist before stories did, so it was added here.
+- **Proverb links.** The link type is in the schema. The story header does not accept proverbs yet, because proverbs cannot be ingested until Phase 3.
+- **Stories outside a collection** are not supported by the ingest yet. Every story file lives in a collection folder. The schema allows a story with no collection; the story of the day (Phase 4) will decide whether that is needed.
+- **Collection cover credit.** A `cover_credit` column was added so a cover always says where it came from.
+- **Local preview server removed.** The static web demo replaced it, and it would have needed rewriting for stories.
+- **Offline on the web demo.** Reading offline works once the page is open. A browser cannot load the site itself with no connection; that limit is the browser's, and the phone apps do not have it.
+- **Paragraph ids.** An edited paragraph keeps its id when it still sits beside the same neighbour. If a paragraph and both its neighbours are rewritten in one edit, it is treated as new and a quote saved on it will no longer find it.

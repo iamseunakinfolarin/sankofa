@@ -13,6 +13,9 @@ importers:
       '@expo-google-fonts/inter':
         specifier: ^0.4.3
         version: 0.4.3
+      '@expo-google-fonts/noto-serif':
+        specifier: ^0.4.2
+        version: 0.4.2
       '@expo-google-fonts/noto-serif-display':
         specifier: ^0.4.2
         version: 0.4.2
@@ -810,6 +813,9 @@ packages:
 
   '@expo-google-fonts/noto-serif-display@0.4.2':
     resolution: {integrity: sha512-Ye8xksab1rOeQ6jvR1Shaza6rwHNaMfWAgmM6VyyB7xVo87B3JwJgRuAe1soPtLQKEjC0NDOEKPo0bwnXBMOLg==}
+
+  '@expo-google-fonts/noto-serif@0.4.2':
+    resolution: {integrity: sha512-1xvAYegrtpCuPPunSyhvhV9FHWEzCWjikEoUJkvHt+WWvt+h7lKr+vkXNpqwFQM4W3KjXOccfLd5s04xLMjjDQ==}
 
   '@expo/cli@58.1.27':
     resolution: {integrity: sha512-toeA/NxUA4BoWAHNY8+DshOSxmMNHEMpCUqA3c1TLYwmBqgeN5AKnCSzIRSRshqfAOQ+FrCgCFJ4R+Jq1WrmeA==}
@@ -3886,6 +3892,8 @@ snapshots:
   '@expo-google-fonts/inter@0.4.3': {}
 
   '@expo-google-fonts/noto-serif-display@0.4.2': {}
+
+  '@expo-google-fonts/noto-serif@0.4.2': {}
 
   '@expo/cli@58.1.27(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-constants@58.0.16)(expo-font@58.0.12(expo@58.1.5)(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo-router@58.1.2)(expo@58.1.5)(react-dom@19.3.0(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.88.2(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)(typescript@6.0.3)':
     dependencies:

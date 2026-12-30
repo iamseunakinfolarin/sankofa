@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { staticBackendFetch } from './staticBackend';
 
 /**
  * A read-only client using the publishable key. It creates no session and stores
@@ -8,6 +9,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 export function createContentClient(url: string, publishableKey: string): SupabaseClient {
   return createClient(sameOrigin(url), publishableKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    // A URL starting with "/" is the static web demo: its content is plain files on the same site.
+    ...(url.startsWith('/') ? { global: { fetch: staticBackendFetch } } : {}),
   });
 }
 

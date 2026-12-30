@@ -109,3 +109,115 @@ public/shorts/<slug>/captions.<hash>.json
 ```
 
 The same file always gets the same name, so nothing is uploaded twice. A changed file gets a new name, so phones never show a stale copy.
+
+## People (`people.json`)
+
+A list at the top of the content folder. Stories tag people by slug.
+
+```json
+[
+  { "slug": "funmilayo-ransome-kuti", "name": "Funmilayo Ransome-Kuti", "born": "1900", "died": "1978",
+    "is_living": false, "country": "NG", "summary": "One or two sentences.",
+    "review": { "reviewed_by": "Name of reviewer", "reviewed_at": "2026-12-28" } }
+]
+```
+
+`is_living` is required. A story that tags a living person must set `needs_legal_review: true`, and it cannot be published until `legal_reviewed_at` is filled in. Portraits and full profiles arrive in Phase 3.
+
+## Collections and stories
+
+```
+collections/
+  first-republic/
+    collection.json
+    cover.jpg
+    independence-day.md
+    the-first-coup.md
+    lagos-1960.jpg
+```
+
+### `collection.json`
+
+```json
+{
+  "slug": "first-republic",
+  "title": "Nigeria's First Republic (1960 to 1966)",
+  "description": "Up to 600 characters.",
+  "pillar": "nigerian-political-history",
+  "cover": { "file": "cover.jpg", "credit": "Photo: National Archives, public domain" },
+  "stories": ["independence-day", "the-first-coup"],
+  "review": { "reviewed_by": "Name of reviewer", "reviewed_at": "2026-12-28" }
+}
+```
+
+- `slug` must match the folder name.
+- `stories` is the reading order. Each entry is a file in the folder, without `.md`. A story file that is not listed is refused, and so is a listed story with no file.
+- The first story in the list is free; the rest are for subscribers. A story can override this with `is_free` in its header.
+- `cover` is optional. Its `credit` says where the image came from and its licence, or that it is an illustration.
+
+### A story file
+
+The file name is the story's slug (`independence-day.md`). It starts with a header between two `---` lines, then the story.
+
+```markdown
+---
+title: Independence Day, 1960
+summary: One or two sentences shown in lists. Up to 300 characters.
+tags:
+  countries: [NG]
+  eras: [independence]
+  people: [nnamdi-azikiwe]
+images:
+  - file: lagos-1960.jpg
+    alt: Crowds at the Lagos racecourse at night
+    caption: Lagos, 1 October 1960.
+    kind: photo
+    credit: "Photo: National Archives UK, Open Government Licence"
+sources:
+  - title: A History of Nigeria
+    author: Toyin Falola and Matthew Heaton
+    publisher: Cambridge University Press
+    year: 2008
+  - title: Nigeria Since Independence
+    author: Example Author
+    year: 1990
+review:
+  reviewed_by: Name of reviewer
+  reviewed_at: '2026-12-28'
+---
+
+The first paragraph. Paragraphs are separated by a blank line.
+
+## A heading inside the story
+
+A paragraph with *italic* and **bold** words.
+
+> A quotation, set apart from the text.
+
+![](lagos-1960.jpg)
+
+The last paragraph.
+```
+
+Rules the ingest enforces:
+
+- At least **two sources**, a named reviewer and a review date.
+- Every image used in the story is described under `images`, and every image described is used.
+- `kind` is `photo` or `illustration`. A photo needs a `credit` with its source and licence. An illustration is labeled "Illustration" in the app and is never shown as a photograph.
+- `alt` describes the image for readers who cannot see it.
+- The title goes in the header. Inside the story use `## ` for headings; `# ` is refused, and so is HTML.
+- Optional header fields: `pillar` (defaults to the collection's), `is_free`, `needs_legal_review`, `legal_reviewed_at`.
+
+### Paragraph ids are permanent
+
+Saved quotes and reading positions point at a paragraph's id, so editing a story must not renumber it. The ingest keeps ids across edits: a paragraph whose text is unchanged keeps its id wherever it moves, and an edited paragraph keeps its id when it still sits next to the same neighbour. A new paragraph gets a number that story has never used. Authors do not write ids.
+
+### Publishing a collection
+
+Publish the stories first, then the collection (a collection with no published story cannot be published). Several items can be named in one command:
+
+```
+npm run content:publish -- story:independence-day story:the-first-coup collection:first-republic
+```
+
+People tagged in a story only show in the app once they are published too (`person:<slug>`).

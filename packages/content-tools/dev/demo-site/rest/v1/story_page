@@ -1,0 +1,448 @@
+[
+  {
+    "id": "590c0021-b599-48c3-a0f7-e72976661450",
+    "slug": "test-story-1",
+    "title": "Test Story 1",
+    "summary": "Placeholder story 1 of 5. Not real content.",
+    "reading_minutes": 1,
+    "sort_order": 0,
+    "is_free": true,
+    "published_at": "2026-12-30T21:07:05.248Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "collection_slug": "test-collection",
+    "collection_title": "Test Collection",
+    "blocks": [
+      {
+        "id": "b1",
+        "text": "This is placeholder text for testing the reader. It is not history and it is not a real story. It exists so the layout, the text size control and the progress rail have something to work with.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b2",
+        "text": "A second paragraph follows, a little longer than the first, so that the page needs to scroll on a phone. It has *a few words in italic* and **a few in bold** to check that both are drawn.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b3",
+        "alt": "A plain ochre rectangle",
+        "type": "image",
+        "width": 1200,
+        "credit": null,
+        "height": 750,
+        "caption": "A test image, not a photograph.",
+        "image_key": "public/stories/test-story-1/figure.86ffb0cd04a5.jpg",
+        "is_illustration": true
+      },
+      {
+        "id": "b4",
+        "text": "A heading inside the story",
+        "type": "heading"
+      },
+      {
+        "id": "b5",
+        "text": "Letters that the fonts must draw correctly: Ẹ káàárọ̀ (Yoruba), Ụtụtụ ọma (Igbo), Ina kwana (Hausa), and the single letters ẹ́ ọ̀ ṣ ị ụ ṅ ǹ ḿ ɓ ɗ ƙ ƴ.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b6",
+        "text": "A placeholder quotation, set apart from the text around it.",
+        "type": "quote"
+      },
+      {
+        "id": "b7",
+        "text": "More filler. A reader taps a paragraph to save it or share it as a quote, so each paragraph keeps a permanent id even when the text around it is edited.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b8",
+        "text": "Still more filler, to give the progress rail some distance to travel. Nothing in this paragraph is true or false; it is only here to take up room.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b9",
+        "text": "The last paragraph of the placeholder. After it come the sources, the linked Short when there is one, and the next story in the collection.",
+        "type": "paragraph"
+      }
+    ],
+    "tags": [
+      {
+        "name": "Nigeria",
+        "slug": "NG",
+        "type": "country"
+      },
+      {
+        "name": "Medieval",
+        "slug": "medieval",
+        "type": "era"
+      },
+      {
+        "name": "Test Person",
+        "slug": "test-person",
+        "type": "person"
+      }
+    ],
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source A for story 1 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      },
+      {
+        "url": null,
+        "year": null,
+        "title": "Test source B for story 1 (not a real citation)",
+        "author": null,
+        "publisher": "Test Press"
+      }
+    ],
+    "short": {
+      "slug": "test-short-1",
+      "title": "Test Short 1",
+      "poster_key": "public/shorts/test-short-1/poster.714443fbfb55.jpg",
+      "duration_ms": 12000
+    }
+  },
+  {
+    "id": "6d71090b-f7dd-4242-8bd4-0848eb9da5a6",
+    "slug": "test-story-2",
+    "title": "Test Story 2",
+    "summary": "Placeholder story 2 of 5. Not real content.",
+    "reading_minutes": 1,
+    "sort_order": 1,
+    "is_free": false,
+    "published_at": "2026-12-30T21:07:05.251Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "collection_slug": "test-collection",
+    "collection_title": "Test Collection",
+    "blocks": [
+      {
+        "id": "b1",
+        "text": "This is placeholder text for testing the reader. It is not history and it is not a real story. It exists so the layout, the text size control and the progress rail have something to work with.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b2",
+        "text": "A second paragraph follows, a little longer than the first, so that the page needs to scroll on a phone. It has *a few words in italic* and **a few in bold** to check that both are drawn.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b3",
+        "text": "A heading inside the story",
+        "type": "heading"
+      },
+      {
+        "id": "b4",
+        "text": "Letters that the fonts must draw correctly: Ẹ káàárọ̀ (Yoruba), Ụtụtụ ọma (Igbo), Ina kwana (Hausa), and the single letters ẹ́ ọ̀ ṣ ị ụ ṅ ǹ ḿ ɓ ɗ ƙ ƴ.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b5",
+        "text": "A placeholder quotation, set apart from the text around it.",
+        "type": "quote"
+      },
+      {
+        "id": "b6",
+        "text": "More filler. A reader taps a paragraph to save it or share it as a quote, so each paragraph keeps a permanent id even when the text around it is edited.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b7",
+        "text": "Still more filler, to give the progress rail some distance to travel. Nothing in this paragraph is true or false; it is only here to take up room.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b8",
+        "text": "The last paragraph of the placeholder. After it come the sources, the linked Short when there is one, and the next story in the collection.",
+        "type": "paragraph"
+      }
+    ],
+    "tags": [
+      {
+        "name": "Mali",
+        "slug": "ML",
+        "type": "country"
+      },
+      {
+        "name": "Medieval",
+        "slug": "medieval",
+        "type": "era"
+      }
+    ],
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source A for story 2 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      },
+      {
+        "url": null,
+        "year": null,
+        "title": "Test source B for story 2 (not a real citation)",
+        "author": null,
+        "publisher": "Test Press"
+      }
+    ],
+    "short": null
+  },
+  {
+    "id": "e2860235-d973-4195-b58d-86710a8e463f",
+    "slug": "test-story-3",
+    "title": "Test Story 3",
+    "summary": "Placeholder story 3 of 5. Not real content.",
+    "reading_minutes": 1,
+    "sort_order": 2,
+    "is_free": false,
+    "published_at": "2026-12-30T21:07:05.254Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "collection_slug": "test-collection",
+    "collection_title": "Test Collection",
+    "blocks": [
+      {
+        "id": "b1",
+        "text": "This is placeholder text for testing the reader. It is not history and it is not a real story. It exists so the layout, the text size control and the progress rail have something to work with.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b2",
+        "text": "A second paragraph follows, a little longer than the first, so that the page needs to scroll on a phone. It has *a few words in italic* and **a few in bold** to check that both are drawn.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b3",
+        "text": "A heading inside the story",
+        "type": "heading"
+      },
+      {
+        "id": "b4",
+        "text": "Letters that the fonts must draw correctly: Ẹ káàárọ̀ (Yoruba), Ụtụtụ ọma (Igbo), Ina kwana (Hausa), and the single letters ẹ́ ọ̀ ṣ ị ụ ṅ ǹ ḿ ɓ ɗ ƙ ƴ.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b5",
+        "text": "A placeholder quotation, set apart from the text around it.",
+        "type": "quote"
+      },
+      {
+        "id": "b6",
+        "text": "More filler. A reader taps a paragraph to save it or share it as a quote, so each paragraph keeps a permanent id even when the text around it is edited.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b7",
+        "text": "Still more filler, to give the progress rail some distance to travel. Nothing in this paragraph is true or false; it is only here to take up room.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b8",
+        "text": "The last paragraph of the placeholder. After it come the sources, the linked Short when there is one, and the next story in the collection.",
+        "type": "paragraph"
+      }
+    ],
+    "tags": [
+      {
+        "name": "Nigeria",
+        "slug": "NG",
+        "type": "country"
+      },
+      {
+        "name": "Medieval",
+        "slug": "medieval",
+        "type": "era"
+      }
+    ],
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source A for story 3 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      },
+      {
+        "url": null,
+        "year": null,
+        "title": "Test source B for story 3 (not a real citation)",
+        "author": null,
+        "publisher": "Test Press"
+      }
+    ],
+    "short": null
+  },
+  {
+    "id": "f87c4a98-e30e-4587-87f8-436bf9f01140",
+    "slug": "test-story-4",
+    "title": "Test Story 4",
+    "summary": "Placeholder story 4 of 5. Not real content.",
+    "reading_minutes": 1,
+    "sort_order": 3,
+    "is_free": false,
+    "published_at": "2026-12-30T21:07:05.255Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "collection_slug": "test-collection",
+    "collection_title": "Test Collection",
+    "blocks": [
+      {
+        "id": "b1",
+        "text": "This is placeholder text for testing the reader. It is not history and it is not a real story. It exists so the layout, the text size control and the progress rail have something to work with.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b2",
+        "text": "A second paragraph follows, a little longer than the first, so that the page needs to scroll on a phone. It has *a few words in italic* and **a few in bold** to check that both are drawn.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b3",
+        "text": "A heading inside the story",
+        "type": "heading"
+      },
+      {
+        "id": "b4",
+        "text": "Letters that the fonts must draw correctly: Ẹ káàárọ̀ (Yoruba), Ụtụtụ ọma (Igbo), Ina kwana (Hausa), and the single letters ẹ́ ọ̀ ṣ ị ụ ṅ ǹ ḿ ɓ ɗ ƙ ƴ.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b5",
+        "text": "A placeholder quotation, set apart from the text around it.",
+        "type": "quote"
+      },
+      {
+        "id": "b6",
+        "text": "More filler. A reader taps a paragraph to save it or share it as a quote, so each paragraph keeps a permanent id even when the text around it is edited.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b7",
+        "text": "Still more filler, to give the progress rail some distance to travel. Nothing in this paragraph is true or false; it is only here to take up room.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b8",
+        "text": "The last paragraph of the placeholder. After it come the sources, the linked Short when there is one, and the next story in the collection.",
+        "type": "paragraph"
+      }
+    ],
+    "tags": [
+      {
+        "name": "Mali",
+        "slug": "ML",
+        "type": "country"
+      },
+      {
+        "name": "Medieval",
+        "slug": "medieval",
+        "type": "era"
+      }
+    ],
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source A for story 4 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      },
+      {
+        "url": null,
+        "year": null,
+        "title": "Test source B for story 4 (not a real citation)",
+        "author": null,
+        "publisher": "Test Press"
+      }
+    ],
+    "short": null
+  },
+  {
+    "id": "9ed54553-1922-473c-8a0f-c90d3b9a876b",
+    "slug": "test-story-5",
+    "title": "Test Story 5",
+    "summary": "Placeholder story 5 of 5. Not real content.",
+    "reading_minutes": 1,
+    "sort_order": 4,
+    "is_free": false,
+    "published_at": "2026-12-30T21:07:05.256Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "collection_slug": "test-collection",
+    "collection_title": "Test Collection",
+    "blocks": [
+      {
+        "id": "b1",
+        "text": "This is placeholder text for testing the reader. It is not history and it is not a real story. It exists so the layout, the text size control and the progress rail have something to work with.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b2",
+        "text": "A second paragraph follows, a little longer than the first, so that the page needs to scroll on a phone. It has *a few words in italic* and **a few in bold** to check that both are drawn.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b3",
+        "text": "A heading inside the story",
+        "type": "heading"
+      },
+      {
+        "id": "b4",
+        "text": "Letters that the fonts must draw correctly: Ẹ káàárọ̀ (Yoruba), Ụtụtụ ọma (Igbo), Ina kwana (Hausa), and the single letters ẹ́ ọ̀ ṣ ị ụ ṅ ǹ ḿ ɓ ɗ ƙ ƴ.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b5",
+        "text": "A placeholder quotation, set apart from the text around it.",
+        "type": "quote"
+      },
+      {
+        "id": "b6",
+        "text": "More filler. A reader taps a paragraph to save it or share it as a quote, so each paragraph keeps a permanent id even when the text around it is edited.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b7",
+        "text": "Still more filler, to give the progress rail some distance to travel. Nothing in this paragraph is true or false; it is only here to take up room.",
+        "type": "paragraph"
+      },
+      {
+        "id": "b8",
+        "text": "The last paragraph of the placeholder. After it come the sources, the linked Short when there is one, and the next story in the collection.",
+        "type": "paragraph"
+      }
+    ],
+    "tags": [
+      {
+        "name": "Nigeria",
+        "slug": "NG",
+        "type": "country"
+      },
+      {
+        "name": "Medieval",
+        "slug": "medieval",
+        "type": "era"
+      }
+    ],
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source A for story 5 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      },
+      {
+        "url": null,
+        "year": null,
+        "title": "Test source B for story 5 (not a real citation)",
+        "author": null,
+        "publisher": "Test Press"
+      }
+    ],
+    "short": null
+  }
+]
