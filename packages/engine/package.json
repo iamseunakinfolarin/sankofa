@@ -18,6 +18,7 @@
     "@supabase/supabase-js": "*",
     "expo": "*",
     "expo-audio": "*",
+    "expo-file-system": "*",
     "expo-font": "*",
     "expo-image": "*",
     "expo-linear-gradient": "*",
@@ -27,7 +28,7 @@
     "react": "*",
     "react-native": "*",
     "react-native-safe-area-context": "*",
-    "expo-file-system": "*"
+    "expo-notifications": "*"
   },
   "devDependencies": {
     "@expo/vector-icons": "^15.1.1",
@@ -40,6 +41,7 @@
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
     "expo-linear-gradient": "~58.0.4",
+    "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.2",
     "expo-status-bar": "~58.0.6",
     "expo-video": "~58.0.14",

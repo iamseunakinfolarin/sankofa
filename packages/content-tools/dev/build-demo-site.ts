@@ -25,7 +25,7 @@ async function main() {
   const t = await createTestDatabase(adminUrl);
   try {
     await rm(out, { recursive: true, force: true });
-    await makeFixtureContent(work, { seconds: 12, stories: true, daily: true });
+    await makeFixtureContent(work, { seconds: 12, stories: true, daily: true, schedule: true });
     const report = await ingest(work, t.db, new FolderStore(join(out, 'media')));
     // Stories before their collection: a collection cannot be published while it is empty.
     for (const slug of report.stories) await setPublished(t.db, `story:${slug}`, true);
@@ -34,7 +34,8 @@ async function main() {
     await setPublished(t.db, 'person:test-person', true);
     for (const slug of report.proverbs) await setPublished(t.db, `proverb:${slug}`, true);
     for (const slug of report.phrases) await setPublished(t.db, `phrase:${slug}`, true);
-    for (const slug of report.facts) await setPublished(t.db, `fact:${slug}`, true);
+    // The placeholder week names one fact that stays a draft, to show the fallback.
+    for (const slug of report.facts.filter((f) => f !== 'test-fact-draft')) await setPublished(t.db, `fact:${slug}`, true);
 
     // Read each view the way the app does: as the anonymous role.
     await mkdir(join(out, 'rest/v1'), { recursive: true });
@@ -49,6 +50,16 @@ async function main() {
     }
     await client.query('rollback');
     client.release();
+
+    // The real view covers yesterday to tomorrow, and a reader cannot see the schedule beyond that.
+    // A static site cannot move with the clock, so the demo carries each day's picks for the year
+    // ahead, worked out here as the owner. The picks still come only from published items.
+    const today = await t.pool.query(
+      `select d::date::text as date, public.daily_cards(d::date) as cards
+       from generate_series(date '2026-12-25', date '2027-12-31', interval '1 day') d order by 1`,
+    );
+    await writeFile(join(out, 'rest/v1', 'today_cards'), JSON.stringify(today.rows) + '\n');
+    counts.push(`today_cards ${today.rows.length}`);
     console.log(`demo site written to ${out}: ${counts.join(', ')}; ${report.uploaded.length} media files`);
   } finally {
     await t.drop();

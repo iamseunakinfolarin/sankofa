@@ -1,6 +1,6 @@
 # Phase 4 plan: Today
 
-Status: waiting for approval. No application code is written until this is approved.
+Status: approved 31 December 2026 with all five recommendations, and built. Section 9 lists what changed during the build.
 
 From the brief: "Daily schedule, the five-card ritual, streaks, daily reminder, favorite language."
 Done when: "A full week of scheduled sample content shows the right cards each day, with fallbacks."
@@ -110,3 +110,13 @@ Each has my recommendation first.
 - **Sample content**, still: the items from Phases 1 to 3, and one week of picks.
 - **The R2 bucket**, still.
 - **Two phones for the reminder check**, when you are ready: one iPhone and one Android phone with Expo Go.
+
+## 9. What changed during the build
+
+- **Any card can be opened next.** Each tap opens one card, but the reader chooses the order. Forcing the order added a rule with no benefit.
+- **Phrase rotation is by day, not by weekday name.** With no scheduled phrase, the language changes every day through the languages that have phrases. With four languages that is a different cycle from the seven-day week, so "Yoruba every Monday" needs schedule entries.
+- **The reminder time moves in half-hour steps** with two buttons, instead of a clock picker.
+- **The reminder is not offered in the web demo.** A browser tab cannot schedule one.
+- **The demo carries a year of days.** A reader of the real database can only see yesterday to tomorrow. The static demo cannot follow the clock, so its file lists each day's picks up to the end of 2027.
+- **A phone whose date is badly wrong** gets the server's own today rather than an empty screen.
+- **The reminder's notification library** warns in Expo Go on Android that push messages are unavailable. The app does not use push, so the warning is expected.

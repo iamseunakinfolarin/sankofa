@@ -8,7 +8,7 @@ import { defineApp } from '@prime-sphere/engine';
 export const app = defineApp({
   name: process.env.EXPO_PUBLIC_APP_NAME ?? '',
   // The app opens on Shorts until the Today tab exists (Phase 4).
-  initialTab: 'shorts',
+  initialTab: 'today',
   theme: {
     dark: {
       background: '#0E0B09',

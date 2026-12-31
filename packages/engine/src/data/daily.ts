@@ -64,7 +64,7 @@ export type PersonPage = PersonCard & {
   shorts: { slug: string; title: string; poster_key: string; duration_ms: number }[];
 };
 
-async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+export async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
   const { data, error } = await query;
   if (error) throw new Error(error.message);
   return (data ?? []) as T[];

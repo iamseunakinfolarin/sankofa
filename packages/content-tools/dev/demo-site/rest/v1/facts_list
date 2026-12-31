@@ -1,9 +1,9 @@
 [
   {
-    "id": "947619ca-7830-4399-9d6a-09d7cd8a2542",
+    "id": "ef53fcb4-ba53-41f7-b894-3ea96729614f",
     "slug": "test-fact-1",
     "text": "Test fact 1. A placeholder sentence, not a real fact.",
-    "published_at": "2026-12-31T03:50:43.858Z",
+    "published_at": "2026-12-31T04:06:37.096Z",
     "pillar_slug": "african-history",
     "pillar_name": "African history",
     "story_slug": "test-story-1",
@@ -19,10 +19,10 @@
     ]
   },
   {
-    "id": "bd6e0e3e-3b04-4f20-9b65-7faca705705a",
+    "id": "40f278cc-2f1e-48af-9853-e2d9b49f6cb7",
     "slug": "test-fact-2",
     "text": "Test fact 2. A placeholder sentence, not a real fact.",
-    "published_at": "2026-12-31T03:50:43.860Z",
+    "published_at": "2026-12-31T04:06:37.097Z",
     "pillar_slug": "african-history",
     "pillar_name": "African history",
     "story_slug": null,
@@ -38,10 +38,10 @@
     ]
   },
   {
-    "id": "e32b6231-27b6-4c7c-9274-79fb640edb60",
+    "id": "3dd77adf-7f71-4b4e-b265-2c6112766caf",
     "slug": "test-fact-3",
     "text": "Test fact 3. A placeholder sentence, not a real fact.",
-    "published_at": "2026-12-31T03:50:43.861Z",
+    "published_at": "2026-12-31T04:06:37.098Z",
     "pillar_slug": "african-history",
     "pillar_name": "African history",
     "story_slug": null,

@@ -3,9 +3,11 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, type AppConfig } from '../config/app';
+import { useCountDayOpened } from '../device/day';
 
 /** The root layout every app uses: fonts, config, the tabs, and the profile sheet. */
 export function AppRoot({ app }: { app: AppConfig }) {
+  useCountDayOpened();
   const [loaded, error] = useFonts(app.fonts);
   if (!loaded && !error) return null;
   const { light, dark, fonts } = app.theme;

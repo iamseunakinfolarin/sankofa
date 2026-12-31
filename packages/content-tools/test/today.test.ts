@@ -140,7 +140,7 @@ describe('the daily schedule', { skip: adminUrl ? false : 'TEST_DATABASE_URL is 
   test('a reader gets yesterday to tomorrow in one request, and cannot see the schedule beyond', async () => {
     const proverb = (await t.db.select('proverbs', { slug: 'test-proverb-3' }))[0]!.id;
     await t.pool.query(
-      "insert into daily_schedule (date, proverb_id) select (now() at time zone 'utc')::date + n, $1 from unnest(array[0, 5]) n",
+      "insert into daily_schedule (date, proverb_id) select (now() at time zone 'utc')::date + n, $1 from unnest(array[0, 400]) n on conflict (date) do update set proverb_id = excluded.proverb_id",
       [proverb],
     );
     const rows = await asAnon("select date::text, cards from today_cards order by date");

@@ -8,6 +8,7 @@ const PREFIX = 'ps:';
 const cache = new Map<string, unknown>();
 const listeners = new Set<() => void>();
 let loaded = false;
+let ready: Promise<void> | null = null;
 
 function notify() {
   listeners.forEach((listener) => listener());
@@ -29,7 +30,7 @@ async function load() {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  void load();
+  void (ready ??= load());
   return () => {
     listeners.delete(listener);
   };
@@ -62,4 +63,19 @@ export function useDeviceMark(kind: 'like' | 'save', itemType: string, itemId: s
     [ids, itemId, on, setIds],
   );
   return [on, toggle];
+}
+
+/** Resolves once saved values have been read, so a write made at launch cannot replace them with defaults. */
+export async function deviceReady(): Promise<void> {
+  await (ready ??= load());
+}
+
+/** Reads a value outside a component. Call `deviceReady` first. */
+export function getDeviceValue<T>(name: string, fallback: T): T {
+  const key = PREFIX + name;
+  return cache.has(key) ? (cache.get(key) as T) : fallback;
+}
+
+export function setDeviceValue(name: string, value: unknown): void {
+  write(PREFIX + name, value);
 }

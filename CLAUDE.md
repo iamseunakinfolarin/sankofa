@@ -63,7 +63,7 @@ pnpm demo:web                                # static web demo with placeholder 
 - Database tests need any Postgres server to create a throwaway database on:
   `TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres pnpm test`. Without it they are skipped.
 - Install Expo libraries with `npx expo install <pkg>` from `apps/sankofa` so versions match the SDK, then add the same version to `packages/engine` `devDependencies` and `peerDependencies` if the engine imports it.
-- Builds use EAS (from Phase 6). Phase 1 to 5 run in Expo Go; every library so far is included in it.
+- Builds use EAS (from Phase 6). Phase 1 to 5 run in Expo Go; every library so far is included in it. (`expo-notifications` works there for local reminders only, and warns about push on Android; that warning is expected.)
 
 ## Web demo
 
@@ -99,10 +99,19 @@ pnpm demo:web                                # static web demo with placeholder 
 ## Proverbs, phrases, people and facts
 
 - Screens are in `engine/src/daily/`; data hooks in `data/daily.ts`. The app reads `proverbs_list`, `phrases_list`, `facts_list`, `people_list` (featured people only) and `person_page` (any published person, with linked stories and Shorts).
-- Until Today (Phase 4) and Explore (Phase 5) exist, the Explore tab is a plain index of these four kinds.
+- Until Explore (Phase 5) exists, the Explore tab is a plain index of these four kinds.
 - Recordings play through `useRecordings` (`daily/usePhraseAudio.ts`), one at a time, with the silent switch overridden. On phones a recording is saved to the device on first play (`device/audioFile.ts`); the web build plays from the address (`audioFile.web.ts`).
 - Placeholder audio in tests and the demo is a plain tone. Never generate speech, even as a placeholder.
 - Text in a script the fonts have not been checked for is refused at ingest (`fontsCanDraw` in `content-tools/src/schemas.ts`). Add the font first, then widen that check.
+
+## Today
+
+- The screen is `engine/src/today/TodayScreen.tsx`. It reads one row of the `today_cards` view: the row for the reader's own calendar day (`device/day.ts`, `data/today.ts`).
+- **The database picks the day's cards**, in `daily_cards(date)`: the `daily_schedule` row, and for any slot that is empty, missing or unpublished, the published items of that kind taking turns by date. Do not move picking into the app; Phase 6 limits free readers there.
+- A reader can see the schedule only from yesterday to tomorrow. The static demo cannot move with the clock, so its `today_cards` file holds a year of days, worked out as the owner.
+- Opened cards, days opened (the streak), the favorite language and the reminder setting are on the device only (`ps:today:opened`, `ps:streak`, `ps:favoriteLanguage`, `ps:reminder`) until accounts exist. A streak never warns or nags.
+- The daily reminder is a local notification the phone schedules for itself (`device/reminder.ts`). No push token is requested. Its wording is fixed. The web build has no reminder (`reminder.web.ts`).
+- Schedule files are `content/schedule/<year>-<month>.json`. `content:check` lists unscheduled days and scheduled items that are not published.
 
 ## Media
 

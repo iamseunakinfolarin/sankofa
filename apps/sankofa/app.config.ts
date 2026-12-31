@@ -25,7 +25,7 @@ const config: ExpoConfig = {
     },
   },
   web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png' },
-  plugins: ['expo-router', 'expo-video', 'expo-font', 'expo-image'],
+  plugins: ['expo-router', 'expo-video', 'expo-font', 'expo-image', 'expo-notifications'],
   experiments: { typedRoutes: false },
 };
 

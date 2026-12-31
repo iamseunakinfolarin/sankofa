@@ -10,6 +10,7 @@ export { StoriesScreen } from './stories/StoriesScreen';
 export { CollectionScreen } from './stories/CollectionScreen';
 export { StoryScreen } from './stories/StoryScreen';
 export { ProfileScreen } from './profile/ProfileScreen';
+export { TodayScreen } from './today/TodayScreen';
 export { ExploreScreen } from './daily/ExploreScreen';
 export { ProverbScreen, ProverbsScreen } from './daily/ProverbScreens';
 export { PhraseScreen, PhrasesScreen } from './daily/PhraseScreens';
