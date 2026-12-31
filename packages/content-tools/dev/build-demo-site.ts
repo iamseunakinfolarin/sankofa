@@ -1,13 +1,13 @@
-// Builds the static files for the web demo: three placeholder Shorts run through the
+// Builds the static files for the web demo: three placeholder Shorts and five placeholder stories run through the
 // real ingest and publish steps, then written out as files a plain web host can serve.
 //
-//   demo-site/rest/v1/shorts_feed   what the app would read from Supabase
+//   demo-site/rest/v1/<view>        what the app would read from Supabase, one file per view
 //   demo-site/media/...             what the app would load from the media domain
 //
 //   tsx dev/build-demo-site.ts <postgres url of a local server>
 //
 // The output is committed, so the demo deploys anywhere without a database or ffmpeg.
-// The clips are test cards, not content.
+// The clips and stories are test material, not content.
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -25,20 +25,27 @@ async function main() {
   const t = await createTestDatabase(adminUrl);
   try {
     await rm(out, { recursive: true, force: true });
-    await makeFixtureContent(work, { seconds: 12 });
+    await makeFixtureContent(work, { seconds: 12, stories: true });
     const report = await ingest(work, t.db, new FolderStore(join(out, 'media')));
-    for (const slug of report.shorts) await setPublished(t.db, slug, true);
+    // Stories before their collection: a collection cannot be published while it is empty.
+    for (const slug of report.stories) await setPublished(t.db, `story:${slug}`, true);
+    for (const slug of report.collections) await setPublished(t.db, `collection:${slug}`, true);
+    for (const slug of report.shorts) await setPublished(t.db, `short:${slug}`, true);
+    await setPublished(t.db, 'person:test-person', true);
 
-    // Read the feed the way the app does: as the anonymous role, through the view.
+    // Read each view the way the app does: as the anonymous role.
+    await mkdir(join(out, 'rest/v1'), { recursive: true });
     const client = await t.pool.connect();
     await client.query('begin; set local role anon');
-    const feed = await client.query('select * from shorts_feed order by sort_order asc, published_at desc');
+    const counts: string[] = [];
+    for (const view of ['shorts_feed', 'collections_list', 'stories_list', 'story_page']) {
+      const { rows } = await client.query(`select * from ${view} order by sort_order, slug`);
+      await writeFile(join(out, 'rest/v1', view), JSON.stringify(rows, null, 2) + '\n');
+      counts.push(`${view} ${rows.length}`);
+    }
     await client.query('rollback');
     client.release();
-
-    await mkdir(join(out, 'rest/v1'), { recursive: true });
-    await writeFile(join(out, 'rest/v1/shorts_feed'), JSON.stringify(feed.rows, null, 2) + '\n');
-    console.log(`demo site written to ${out}: ${feed.rows.length} Shorts, ${report.uploaded.length} media files`);
+    console.log(`demo site written to ${out}: ${counts.join(', ')}; ${report.uploaded.length} media files`);
   } finally {
     await t.drop();
     await rm(work, { recursive: true, force: true });

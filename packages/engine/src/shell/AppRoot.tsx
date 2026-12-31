@@ -24,6 +24,9 @@ export function AppRoot({ app }: { app: AppConfig }) {
             headerTitleStyle: { fontFamily: fonts.display },
           }}
         />
+        <Stack.Screen name="collection/[slug]" />
+        <Stack.Screen name="story/[slug]" />
+        <Stack.Screen name="short/[slug]" options={{ animation: 'fade' }} />
       </Stack>
       <StatusBar style="auto" />
     </AppProvider>

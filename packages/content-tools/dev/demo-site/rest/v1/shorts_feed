@@ -1,6 +1,6 @@
 [
   {
-    "id": "71eddaba-db97-4776-b425-5acbe65569e1",
+    "id": "9080d4f9-c8a9-4107-af91-3569b393b4ac",
     "slug": "test-short-1",
     "title": "Test Short 1",
     "description": "A placeholder clip that proves the pipeline. Not real content.",
@@ -10,10 +10,10 @@
     "poster_key": "public/shorts/test-short-1/poster.714443fbfb55.jpg",
     "captions_key": "public/shorts/test-short-1/captions.97b658a42a8d.json",
     "sort_order": 1,
-    "published_at": "2026-12-28T21:39:47.178Z",
+    "published_at": "2026-12-30T21:07:05.259Z",
     "pillar_slug": "nigerian-political-history",
     "pillar_name": "Nigerian political history",
-    "story_slug": null,
+    "story_slug": "test-story-1",
     "sources": [
       {
         "url": null,
@@ -25,7 +25,7 @@
     ]
   },
   {
-    "id": "9093494e-a948-4561-9eb0-16fb0836c082",
+    "id": "fb8c8110-5b08-41f7-bcc7-68b91487f8ce",
     "slug": "test-short-2",
     "title": "Test Short 2",
     "description": "A placeholder clip that proves the pipeline. Not real content.",
@@ -35,7 +35,7 @@
     "poster_key": "public/shorts/test-short-2/poster.7200d85b0364.jpg",
     "captions_key": "public/shorts/test-short-2/captions.eab7b0ebaba7.json",
     "sort_order": 2,
-    "published_at": "2026-12-28T21:39:47.185Z",
+    "published_at": "2026-12-30T21:07:05.261Z",
     "pillar_slug": "african-history",
     "pillar_name": "African history",
     "story_slug": null,
@@ -50,7 +50,7 @@
     ]
   },
   {
-    "id": "18e29b51-942c-4ffe-a7fc-0d09ca185729",
+    "id": "52ea9b49-d00d-4ab7-92cd-375dc6fac2bc",
     "slug": "test-short-3",
     "title": "Test Short 3",
     "description": "A placeholder clip that proves the pipeline. Not real content.",
@@ -60,7 +60,7 @@
     "poster_key": "public/shorts/test-short-3/poster.c471908df4b5.jpg",
     "captions_key": "public/shorts/test-short-3/captions.0f128a32501b.json",
     "sort_order": 3,
-    "published_at": "2026-12-28T21:39:47.188Z",
+    "published_at": "2026-12-30T21:07:05.262Z",
     "pillar_slug": "african-history",
     "pillar_name": "African history",
     "story_slug": null,

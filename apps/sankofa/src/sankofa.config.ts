@@ -1,5 +1,6 @@
 import { NotoSerifDisplay_600SemiBold } from '@expo-google-fonts/noto-serif-display';
 import { Inter_500Medium, Inter_700Bold } from '@expo-google-fonts/inter';
+import { NotoSerif_400Regular, NotoSerif_400Regular_Italic, NotoSerif_700Bold } from '@expo-google-fonts/noto-serif';
 import { defineApp } from '@prime-sphere/engine';
 
 // Everything that makes this app Sankofa. A second Prime Sphere app copies this
@@ -27,11 +28,25 @@ export const app = defineApp({
       emphasis: '#B5482A', // laterite red
       border: '#E3D9C6',
     },
-    fonts: { display: 'NotoSerifDisplay_600SemiBold', ui: 'Inter_500Medium', uiBold: 'Inter_700Bold' },
+    fonts: {
+      display: 'NotoSerifDisplay_600SemiBold',
+      ui: 'Inter_500Medium',
+      uiBold: 'Inter_700Bold',
+      body: 'NotoSerif_400Regular',
+      bodyItalic: 'NotoSerif_400Regular_Italic',
+      bodyBold: 'NotoSerif_700Bold',
+    },
   },
-  // Both families were checked to contain Yoruba, Igbo and Hausa letters and tone marks
+  // Every family was checked to contain Yoruba, Igbo and Hausa letters and tone marks
   // (Fraunces, the first choice for titles, lacks the Hausa hooked letters).
-  fonts: { NotoSerifDisplay_600SemiBold, Inter_500Medium, Inter_700Bold },
+  fonts: {
+    NotoSerifDisplay_600SemiBold,
+    Inter_500Medium,
+    Inter_700Bold,
+    NotoSerif_400Regular,
+    NotoSerif_400Regular_Italic,
+    NotoSerif_700Bold,
+  },
   backend: {
     supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL,
     supabasePublishableKey: process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY,

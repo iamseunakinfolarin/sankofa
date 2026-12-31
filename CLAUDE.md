@@ -28,7 +28,7 @@ apps/sankofa/            The app: config, theme, route stubs, content manifests
 packages/engine/         Everything shared: screens, player, data access, theme types
   supabase/migrations/   The schema. Every app's Supabase project runs these
 packages/content-tools/  content:ingest, content:publish, content:check (Node, holds secrets)
-  dev/                   Local preview kit (no Supabase or R2 needed)
+  dev/                   Builds the static web demo's files (no Supabase or R2 needed)
 docs/                    plans/, content-format.md
 ```
 
@@ -54,7 +54,7 @@ pnpm start                                   # Expo dev server for Sankofa (scan
 pnpm typecheck
 pnpm test                                    # set TEST_DATABASE_URL to include the database tests
 npm run content:ingest -- apps/sankofa/content
-npm run content:publish -- <slug>            # or <type>:<slug>; add --undo to unpublish
+npm run content:publish -- <slug> [more]     # or <type>:<slug>; add --undo to unpublish
 npm run content:check
 pnpm db:migrate                              # supabase db push; link the project first
 pnpm demo:web                                # static web demo with placeholder Shorts (what Vercel builds)
@@ -67,15 +67,32 @@ pnpm demo:web                                # static web demo with placeholder 
 
 ## Web demo
 
-`pnpm demo:web` exports the web build and copies `packages/content-tools/dev/demo-site/` into it: a static copy of the Shorts feed and three placeholder clips. It needs no Supabase or R2, and `vercel.json` deploys it. It is for trying the app in a browser, not a product: the clips are test cards. Regenerate the demo files with `tsx dev/build-demo-site.ts <local postgres url>` from `packages/content-tools` after a schema or player change. In the demo, `EXPO_PUBLIC_SUPABASE_URL=/` means "this same site" (web only).
+`pnpm demo:web` exports the web build and copies `packages/content-tools/dev/demo-site/` into it: one JSON file per database view, three placeholder clips and five placeholder stories. It needs no Supabase or R2, and `vercel.json` deploys it. It is for trying the app in a browser, not a product: the clips are test cards. Regenerate the demo files with `tsx dev/build-demo-site.ts <local postgres url>` from `packages/content-tools` after a schema or player change. In the demo, `EXPO_PUBLIC_SUPABASE_URL=/` means "this same site" (web only): the engine then reads the JSON files and applies `eq` filters, order and limit itself (`data/staticBackend.ts`). A query that needs any other filter must be added there, or the demo breaks.
+
+## Sankofa's Supabase project
+
+- Sankofa's database is the project with ref `ahygofcjwfhzbyqbuxwe` (us-east-1), created 31 December 2026. Its URL is `https://ahygofcjwfhzbyqbuxwe.supabase.co`. The publishable key is read from the project's API settings, not stored in git.
+- `20261228000000_init.sql` **has been applied there** (in three parts: `init_1_tables`, `init_2_rules`, `init_3_access`). It is now frozen: every schema change is a new migration file, applied to the project in the same change.
+- Because it was applied in parts under other names, do not run `supabase db push` against this project without first marking the init migration as applied (`supabase migration repair --status applied 20261228000000`).
+- The project holds no content yet. `content:ingest` needs `SUPABASE_SECRET_KEY` and the `R2_*` values in `.env.local`.
 
 ## Publishing rules (enforced by database triggers)
 
 - Publishing needs `reviewed_by`, `reviewed_at` and enough sources: story 2, Short 1, fact 1.
 - A Short also needs its video, poster, captions and duration. A phrase needs audio and a speaker credit.
+- A story needs text. A story that tags a living person needs `legal_reviewed_at`, whether or not it was flagged.
+- A collection needs at least one published story, so publish stories first.
 - A published item cannot drop below its minimum sources. Unpublish first.
 - Slugs are permanent (they become share links). Changing one is refused.
 - `content:ingest` validates the whole folder first and writes nothing if anything is wrong. It never publishes.
+
+## Stories
+
+- Story text lives in `story_bodies`, apart from the `stories` row, so Phase 6 can lock paid text by changing one policy. Do not put story text back on `stories` or into a list view.
+- The app reads three views: `collections_list`, `stories_list` (no text) and `story_page` (one story with text, tags, sources and its Short).
+- Block ids (`b1`, `b2`, ...) are permanent. Saved quotes and reading positions point at them. `assignBlockIds` in `content-tools/src/story.ts` keeps them across edits; never renumber.
+- Anything opened is kept on the device (`data/cache.ts`, keys start `psc:`) and shown when there is no network. Saves, quotes, reading positions and text size are on the device only (`device/reading.ts`) until accounts exist.
+- New screens are engine components; the app adds a one-line route file under `src/app/`.
 
 ## Media
 

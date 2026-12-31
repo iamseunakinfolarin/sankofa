@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEvent, useEventListener } from 'expo';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useApp } from '../config/app';
 import { mediaUrl } from '../data/client';
@@ -30,6 +31,8 @@ type Props = {
   captionsOn: boolean;
   onToggleCaptions: () => void;
   bottomInset: number;
+  /** Offer "Read the full story". Off when the Short was opened from that story. */
+  showStoryLink?: boolean;
 };
 
 export function ShortPage(props: Props) {
@@ -58,7 +61,9 @@ function ShortPlayer({
   captionsOn,
   onToggleCaptions,
   bottomInset,
+  showStoryLink = true,
 }: Props & { videoUrl: string }) {
+  const router = useRouter();
   const app = useApp();
   const { dark, fonts } = app.theme;
 
@@ -195,9 +200,16 @@ function ShortPlayer({
           {short.title}
         </Text>
         {short.is_dramatized ? <Text style={[ui, styles.dramatized, { color: dark.textMuted }]}>{DRAMATIZED_LABEL}</Text> : null}
-        <Pressable onPress={() => setInfoOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Show sources">
-          <Text style={[ui, styles.sourcesLink, { color: dark.text }]}>Sources ({short.sources.length})</Text>
-        </Pressable>
+        <View style={styles.links}>
+          <Pressable onPress={() => setInfoOpen(true)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Show sources">
+            <Text style={[ui, styles.sourcesLink, { color: dark.text }]}>Sources ({short.sources.length})</Text>
+          </Pressable>
+          {showStoryLink && short.story_slug ? (
+            <Pressable onPress={() => router.push(`/story/${short.story_slug}`)} hitSlop={10} accessibilityRole="button" testID="read-story">
+              <Text style={[uiBold, styles.storyLink, { color: dark.accent }]}>Read the full story</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
       )}
 
@@ -301,7 +313,9 @@ const styles = StyleSheet.create({
   pillar: { fontSize: 11, letterSpacing: 1.4 },
   title: { fontSize: 24, lineHeight: 29 },
   dramatized: { fontSize: 13 },
-  sourcesLink: { fontSize: 13, textDecorationLine: 'underline', marginTop: 2 },
+  links: { flexDirection: 'row', alignItems: 'center', gap: 18, marginTop: 2 },
+  sourcesLink: { fontSize: 13, textDecorationLine: 'underline' },
+  storyLink: { fontSize: 13 },
   progressTrack: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: 'rgba(255,255,255,0.22)' },
   progressFill: { height: 3 },
   panel: { ...FILL, backgroundColor: 'rgba(14,11,9,0.93)', paddingTop: 96, paddingHorizontal: 24 },

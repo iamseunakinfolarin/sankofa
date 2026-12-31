@@ -20,5 +20,9 @@ export type Theme = {
     display: string;
     ui: string;
     uiBold: string;
+    /** Story text. Must draw every letter and tone mark of the languages the app carries. */
+    body: string;
+    bodyItalic: string;
+    bodyBold: string;
   };
 };

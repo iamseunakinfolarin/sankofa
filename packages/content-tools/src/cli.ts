@@ -51,16 +51,22 @@ async function main(): Promise<void> {
     const folder = args[0];
     if (!folder) throw new ContentError(['Say which folder to ingest, for example: npm run content:ingest -- apps/sankofa/content']);
     const report = await ingest(resolve(from, folder), database(), storage());
-    console.log(`Ingested ${report.shorts.length} Short(s): ${report.shorts.join(', ') || 'none'}`);
-    console.log(`Taxonomy: ${report.pillars} pillar(s), ${report.countries} countr(ies), ${report.eras} era(s)`);
+    console.log(`Collections (${report.collections.length}): ${report.collections.join(', ') || 'none'}`);
+    console.log(`Stories (${report.stories.length}): ${report.stories.join(', ') || 'none'}`);
+    console.log(`Shorts (${report.shorts.length}): ${report.shorts.join(', ') || 'none'}`);
+    console.log(`Also: ${report.pillars} pillar(s), ${report.countries} countries, ${report.eras} era(s), ${report.people} people`);
     console.log(`Media: ${report.uploaded.length} uploaded, ${report.alreadyStored.length} already stored`);
     console.log('New content is unpublished. Publish with: npm run content:publish -- <slug>');
   } else if (command === 'publish') {
-    const target = args.find((a) => !a.startsWith('--'));
-    if (!target) throw new ContentError(['Say what to publish, for example: npm run content:publish -- mansa-musa']);
+    const targets = args.filter((a) => !a.startsWith('--'));
+    if (targets.length === 0) throw new ContentError(['Say what to publish, for example: npm run content:publish -- mansa-musa']);
     const undo = args.includes('--undo');
-    const done = await setPublished(database(), target, !undo);
-    console.log(`${undo ? 'Unpublished' : 'Published'} ${done.type} "${done.slug}"`);
+    const db = database();
+    // Several items can be named at once; they are handled in the order given.
+    for (const target of targets) {
+      const done = await setPublished(db, target, !undo);
+      console.log(`${undo ? 'Unpublished' : 'Published'} ${done.type} "${done.slug}"`);
+    }
   } else if (command === 'check') {
     const report = await check(database());
     console.log(report.problems.length ? `Problems (${report.problems.length}):` : 'No problems found.');
@@ -70,7 +76,7 @@ async function main(): Promise<void> {
     console.log(`Days without a schedule in the next 30: ${report.missingScheduleDays.length}`);
     if (report.problems.length > 0) process.exitCode = 1;
   } else {
-    console.log('Commands: ingest <folder> | publish <slug> [--undo] | check');
+    console.log('Commands: ingest <folder> | publish <slug> [more slugs] [--undo] | check');
     process.exitCode = 1;
   }
 }

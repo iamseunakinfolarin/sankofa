@@ -10,6 +10,9 @@ pg.types.setTypeParser(1082, (v) => v);
 
 const id = (name: string) => `"${name.replace(/"/g, '""')}"`;
 
+// Supabase sends arrays and objects as JSON; the pg driver would send arrays as Postgres arrays.
+const toParam = (value: unknown) => (value !== null && typeof value === 'object' && !(value instanceof Date) ? JSON.stringify(value) : value);
+
 /** ContentDb over a direct Postgres connection, so tests run the real migration and its rules. */
 export class PgDb implements ContentDb {
   constructor(readonly pool: pg.Pool) {}
@@ -31,7 +34,7 @@ export class PgDb implements ContentDb {
     const out: Row[] = [];
     for (const row of rows) {
       const columns = Object.keys(row);
-      const values = columns.map((c) => row[c]);
+      const values = columns.map((c) => toParam(row[c]));
       const keys = conflict.split(',');
       const updates = columns.filter((c) => !keys.includes(c)).map((c) => `${id(c)} = excluded.${id(c)}`);
       const action = onConflict === 'update' && updates.length ? `do update set ${updates.join(', ')}` : 'do nothing';
@@ -55,7 +58,7 @@ export class PgDb implements ContentDb {
 
   async update(table: string, filter: Filter, patch: Row): Promise<Row[]> {
     const columns = Object.keys(patch);
-    const values: unknown[] = columns.map((c) => patch[c]);
+    const values: unknown[] = columns.map((c) => toParam(patch[c]));
     const sets = columns.map((c, i) => `${id(c)} = $${i + 1}`).join(', ');
     return (await this.pool.query(`update public.${id(table)} set ${sets} ${this.where(filter, values)} returning *`, values)).rows;
   }

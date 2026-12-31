@@ -111,6 +111,7 @@ create table public.collections (
   description text,
   pillar_id uuid not null references public.pillars (id),
   cover_key text,
+  cover_credit text, -- says where the cover came from, or that it is an illustration
   sort_order int not null default 0,
   source_locale text not null default 'en',
   reviewed_by text,
@@ -119,15 +120,13 @@ create table public.collections (
   published_at timestamptz
 );
 
--- body is an ordered list of blocks, each with a stable id:
--- [{ "id": "b1", "type": "heading" | "paragraph" | "image" | "quote", ... }]
 create table public.stories (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   collection_id uuid references public.collections (id) on delete set null,
   pillar_id uuid not null references public.pillars (id),
   title text not null,
-  body jsonb not null default '[]'::jsonb,
+  summary text,
   reading_minutes int,
   sort_order int not null default 0,
   is_free boolean not null default false,
@@ -137,10 +136,22 @@ create table public.stories (
   needs_legal_review boolean not null default false,
   legal_reviewed_at date,
   is_published boolean not null default false,
-  published_at timestamptz,
-  constraint stories_body_is_array check (jsonb_typeof(body) = 'array')
+  published_at timestamptz
 );
 create index stories_collection_idx on public.stories (collection_id, sort_order);
+
+-- The text of a story lives apart from its listing, so paid text can be locked
+-- (Phase 6) by changing one policy, without moving any data.
+-- blocks is an ordered list, each block with a permanent id that saved quotes and
+-- reading positions point at:
+-- [{ "id": "b1", "type": "heading" | "paragraph" | "image" | "quote", ... }]
+create table public.story_bodies (
+  story_id uuid primary key references public.stories (id) on delete cascade,
+  blocks jsonb not null default '[]'::jsonb,
+  -- The number the next new block will get. Ids are never reused.
+  next_block_number int not null default 1,
+  constraint story_bodies_blocks_is_array check (jsonb_typeof(blocks) = 'array')
+);
 
 create table public.shorts (
   id uuid primary key default gen_random_uuid(),
@@ -231,7 +242,7 @@ create table public.content_sources (
 create table public.content_tags (
   item_type text not null check (item_type in ('story', 'short', 'proverb', 'phrase', 'fact', 'person', 'collection')),
   item_id uuid not null,
-  tag_type text not null check (tag_type in ('country', 'era', 'person')),
+  tag_type text not null check (tag_type in ('country', 'era', 'person', 'proverb')),
   tag_id uuid not null,
   primary key (item_type, item_id, tag_type, tag_id)
 );
@@ -390,8 +401,32 @@ begin
     end if;
   end if;
 
-  if v_type = 'story' and (v_row ->> 'needs_legal_review')::boolean and (v_row ->> 'legal_reviewed_at') is null then
-    raise exception 'cannot publish story "%": it needs a legal read first', new.slug
+  if v_type = 'story' and (v_row ->> 'legal_reviewed_at') is null then
+    if (v_row ->> 'needs_legal_review')::boolean then
+      raise exception 'cannot publish story "%": it needs a legal read first', new.slug
+        using errcode = 'check_violation';
+    end if;
+    -- A story about a living person always needs the legal read, flagged or not.
+    if exists (
+      select 1 from public.content_tags ct
+      join public.people pe on pe.id = ct.tag_id
+      where ct.item_type = 'story' and ct.item_id = new.id and ct.tag_type = 'person' and pe.is_living
+    ) then
+      raise exception 'cannot publish story "%": it is about a living person and needs a legal read first', new.slug
+        using errcode = 'check_violation';
+    end if;
+  end if;
+
+  if v_type = 'story' and not exists (
+    select 1 from public.story_bodies b where b.story_id = new.id and jsonb_array_length(b.blocks) > 0
+  ) then
+    raise exception 'cannot publish story "%": it has no text', new.slug using errcode = 'check_violation';
+  end if;
+
+  if v_type = 'collection' and not exists (
+    select 1 from public.stories st where st.collection_id = new.id and st.is_published
+  ) then
+    raise exception 'cannot publish collection "%": publish at least one of its stories first', new.slug
       using errcode = 'check_violation';
   end if;
 
@@ -464,6 +499,7 @@ begin
       when 'country' then 'public.countries'::regclass
       when 'era' then 'public.eras'::regclass
       when 'person' then 'public.people'::regclass
+      when 'proverb' then 'public.proverbs'::regclass
     end;
     execute format('select exists (select 1 from %s where id = $1)', v_tag_table)
       into v_found using (to_jsonb(new) ->> 'tag_id')::uuid;
@@ -552,6 +588,8 @@ create trigger eras_tag_cleanup after delete on public.eras
   for each row execute function public.cleanup_tag_links('era');
 create trigger people_tag_cleanup after delete on public.people
   for each row execute function public.cleanup_tag_links('person');
+create trigger proverbs_tag_cleanup after delete on public.proverbs
+  for each row execute function public.cleanup_tag_links('proverb');
 
 create trigger pillars_slug before update on public.pillars for each row execute function public.forbid_slug_change();
 create trigger eras_slug before update on public.eras for each row execute function public.forbid_slug_change();
@@ -594,6 +632,7 @@ alter table public.languages enable row level security;
 alter table public.people enable row level security;
 alter table public.collections enable row level security;
 alter table public.stories enable row level security;
+alter table public.story_bodies enable row level security;
 alter table public.shorts enable row level security;
 alter table public.proverbs enable row level security;
 alter table public.phrases enable row level security;
@@ -629,6 +668,10 @@ create policy "published is readable" on public.shorts for select to anon, authe
 create policy "published is readable" on public.proverbs for select to anon, authenticated using (is_published);
 create policy "published is readable" on public.phrases for select to anon, authenticated using (is_published);
 create policy "published is readable" on public.facts for select to anon, authenticated using (is_published);
+
+-- Story text: readable when its story is. Phase 6 narrows this to free stories and subscribers.
+create policy "text of visible stories" on public.story_bodies for select to anon, authenticated
+  using (exists (select 1 from public.stories s where s.id = story_id));
 
 create policy "links of visible items" on public.content_sources for select to anon, authenticated
   using (public.content_item_visible(item_type, item_id));
@@ -702,6 +745,90 @@ join public.pillars p on p.id = s.pillar_id
 left join public.stories st on st.id = s.story_id
 where s.is_published;
 
+-- The library: collections with their pillar and how many stories can be read.
+create view public.collections_list
+with (security_invoker = true)
+as
+select
+  c.id,
+  c.slug,
+  c.title,
+  c.description,
+  c.cover_key,
+  c.cover_credit,
+  c.sort_order,
+  p.slug as pillar_slug,
+  p.name as pillar_name,
+  p.sort_order as pillar_sort_order,
+  (select count(*)::int from public.stories st where st.collection_id = c.id and st.is_published) as story_count
+from public.collections c
+join public.pillars p on p.id = c.pillar_id
+where c.is_published;
+
+-- Story listings, without the text.
+create view public.stories_list
+with (security_invoker = true)
+as
+select
+  st.id,
+  st.slug,
+  st.title,
+  st.summary,
+  st.reading_minutes,
+  st.sort_order,
+  st.is_free,
+  st.published_at,
+  p.slug as pillar_slug,
+  p.name as pillar_name,
+  c.slug as collection_slug,
+  c.title as collection_title
+from public.stories st
+join public.pillars p on p.id = st.pillar_id
+left join public.collections c on c.id = st.collection_id
+where st.is_published;
+
+-- One story in one read: the listing, the text, tags, sources and its Short.
+-- blocks is null when the reader may not see the text.
+create view public.story_page
+with (security_invoker = true)
+as
+select
+  l.*,
+  b.blocks,
+  coalesce((
+    select jsonb_agg(jsonb_build_object('type', t.tag_type, 'slug', t.slug, 'name', t.name) order by t.tag_type, t.name)
+    from (
+      select ct.tag_type, co.code as slug, co.name
+        from public.content_tags ct join public.countries co on co.id = ct.tag_id
+        where ct.item_type = 'story' and ct.item_id = l.id and ct.tag_type = 'country'
+      union all
+      select ct.tag_type, e.slug, e.name
+        from public.content_tags ct join public.eras e on e.id = ct.tag_id
+        where ct.item_type = 'story' and ct.item_id = l.id and ct.tag_type = 'era'
+      union all
+      select ct.tag_type, pe.slug, pe.name
+        from public.content_tags ct join public.people pe on pe.id = ct.tag_id
+        where ct.item_type = 'story' and ct.item_id = l.id and ct.tag_type = 'person'
+    ) t
+  ), '[]'::jsonb) as tags,
+  coalesce((
+    select jsonb_agg(
+      jsonb_build_object('title', src.title, 'author', src.author, 'publisher', src.publisher, 'year', src.year, 'url', src.url)
+      order by cs.sort_order, src.title)
+    from public.content_sources cs
+    join public.sources src on src.id = cs.source_id
+    where cs.item_type = 'story' and cs.item_id = l.id
+  ), '[]'::jsonb) as sources,
+  (
+    select jsonb_build_object('slug', sh.slug, 'title', sh.title, 'poster_key', sh.poster_key, 'duration_ms', sh.duration_ms)
+    from public.shorts sh
+    where sh.story_id = l.id and sh.is_published
+    order by sh.sort_order, sh.slug
+    limit 1
+  ) as short
+from public.stories_list l
+left join public.story_bodies b on b.story_id = l.id;
+
 -- ---------------------------------------------------------------------------
 -- Grants (explicit: nothing is exposed by default)
 -- ---------------------------------------------------------------------------
@@ -710,9 +837,9 @@ revoke all on all tables in schema public from anon, authenticated;
 
 grant select on
   public.pillars, public.countries, public.eras, public.languages, public.people,
-  public.collections, public.stories, public.shorts, public.proverbs, public.phrases, public.facts,
+  public.collections, public.stories, public.story_bodies, public.shorts, public.proverbs, public.phrases, public.facts,
   public.sources, public.content_sources, public.content_tags, public.translations,
-  public.daily_schedule, public.shorts_feed
+  public.daily_schedule, public.shorts_feed, public.collections_list, public.stories_list, public.story_page
 to anon, authenticated;
 
 grant select, insert, update on public.profiles to authenticated;
