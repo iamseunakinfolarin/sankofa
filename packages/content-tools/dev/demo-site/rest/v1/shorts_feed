@@ -1,6 +1,6 @@
 [
   {
-    "id": "708fde81-7cbd-4701-8b2c-1a5703273868",
+    "id": "bc19819f-0172-4bc5-87b6-62f163111abb",
     "slug": "test-short-1",
     "title": "Test Short 1",
     "description": "A placeholder clip that proves the pipeline. Not real content.",
@@ -10,7 +10,7 @@
     "poster_key": "public/shorts/test-short-1/poster.714443fbfb55.jpg",
     "captions_key": "public/shorts/test-short-1/captions.97b658a42a8d.json",
     "sort_order": 1,
-    "published_at": "2026-12-31T04:06:37.084Z",
+    "published_at": "2026-12-31T05:09:01.949Z",
     "pillar_slug": "nigerian-political-history",
     "pillar_name": "Nigerian political history",
     "story_slug": "test-story-1",
@@ -25,7 +25,7 @@
     ]
   },
   {
-    "id": "ea9526cd-4d33-456d-a206-3bf320626068",
+    "id": "d1e0fd65-c41a-4ddc-abba-51a75cc74f9b",
     "slug": "test-short-2",
     "title": "Test Short 2",
     "description": "A placeholder clip that proves the pipeline. Not real content.",
@@ -35,7 +35,7 @@
     "poster_key": "public/shorts/test-short-2/poster.7200d85b0364.jpg",
     "captions_key": "public/shorts/test-short-2/captions.eab7b0ebaba7.json",
     "sort_order": 2,
-    "published_at": "2026-12-31T04:06:37.085Z",
+    "published_at": "2026-12-31T05:09:01.951Z",
     "pillar_slug": "african-history",
     "pillar_name": "African history",
     "story_slug": null,
@@ -50,7 +50,7 @@
     ]
   },
   {
-    "id": "010424fd-6ef7-4e6c-abe9-d1585d7e4ef7",
+    "id": "548aa9f0-a2c6-4444-a6c4-54d37b0f1650",
     "slug": "test-short-3",
     "title": "Test Short 3",
     "description": "A placeholder clip that proves the pipeline. Not real content.",
@@ -60,7 +60,7 @@
     "poster_key": "public/shorts/test-short-3/poster.c471908df4b5.jpg",
     "captions_key": "public/shorts/test-short-3/captions.0f128a32501b.json",
     "sort_order": 3,
-    "published_at": "2026-12-31T04:06:37.086Z",
+    "published_at": "2026-12-31T05:09:01.952Z",
     "pillar_slug": "african-history",
     "pillar_name": "African history",
     "story_slug": null,

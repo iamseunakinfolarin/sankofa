@@ -9,7 +9,8 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useApp } from '../config/app';
 import { mediaUrl } from '../data/client';
 import type { ShortItem } from '../data/shorts';
-import { useDeviceMark } from '../device/store';
+import { useLinksOut } from '../device/age';
+import { getDeviceValue, setDeviceValue, useDeviceMark } from '../device/store';
 import { activeCue } from './captions';
 import { useCaptions } from './useCaptions';
 
@@ -82,7 +83,11 @@ function ShortPlayer({
   const { status } = useEvent(player, 'statusChange', { status: player.status });
 
   useEventListener(player, 'timeUpdate', (event) => setTimeMs(event.currentTime * 1000));
-  useEventListener(player, 'playToEnd', () => setEnded(true));
+  useEventListener(player, 'playToEnd', () => {
+    setEnded(true);
+    const watched = getDeviceValue<string[]>('done:short', []);
+    if (!watched.includes(short.id)) setDeviceValue('done:short', [...watched, short.id]);
+  });
 
   useEffect(() => {
     player.muted = muted;
@@ -108,6 +113,7 @@ function ShortPlayer({
   const cues = useCaptions(captionsOn ? mediaUrl(app.backend.mediaBaseUrl, short.captions_key) : null);
   const cue = captionsOn && !ended ? activeCue(cues, timeMs) : null;
 
+  const linksOut = useLinksOut();
   const [liked, toggleLike] = useDeviceMark('like', 'short', short.id);
   const [saved, toggleSave] = useDeviceMark('save', 'short', short.id);
 
@@ -234,8 +240,8 @@ function ShortPlayer({
                   {detail ? `. ${detail}` : ''}
                 </Text>
               );
-              // No links out of the app are added without thought: they matter for the children's rules (Phase 5).
-              return source.url ? (
+              // In kid-safe mode nothing leads out of the app, so a web address is not a link.
+              return source.url && linksOut ? (
                 <Pressable key={i} onPress={() => void Linking.openURL(source.url!)} accessibilityRole="link">
                   {text}
                 </Pressable>

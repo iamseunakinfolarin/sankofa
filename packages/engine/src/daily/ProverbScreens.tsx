@@ -91,7 +91,7 @@ export function ProverbScreen() {
             ) : null}
             <Text style={[styles.translation, { color: light.text, fontFamily: fonts.body }]}>{proverb.translation}</Text>
             <ItemActions
-              item={{ type: 'proverb', slug: proverb.slug, text: proverb.original_text, detail: proverb.translation }}
+              item={{ type: 'proverb', id: proverb.id, slug: proverb.slug, text: proverb.original_text, detail: proverb.translation }}
               shareMessage={`${proverb.original_text}\n“${proverb.translation}”\n${proverbOrigin(proverb)}`}
             />
             {proverb.meaning ? (

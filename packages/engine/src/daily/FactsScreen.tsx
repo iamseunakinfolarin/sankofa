@@ -45,7 +45,7 @@ export function FactsScreen() {
                   Read the story: {fact.story_title}
                 </Text>
               ) : null}
-              <ItemActions item={{ type: 'fact', slug: fact.slug, text: fact.text, detail: null }} shareMessage={`Did you know? ${fact.text}`} />
+              <ItemActions item={{ type: 'fact', id: fact.id, slug: fact.slug, text: fact.text, detail: null }} shareMessage={`Did you know? ${fact.text}`} />
             </View>
           ))}
         </ScrollView>

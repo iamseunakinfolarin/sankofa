@@ -92,13 +92,14 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
   const save = useCallback(() => {
     latest.current.saved = Date.now();
     setMark(story.slug, {
+      id: story.id,
       title: story.title,
       collectionSlug: story.collection_slug,
       position: latest.current.position,
       done: latest.current.done,
       at: Date.now(),
     });
-  }, [setMark, story.collection_slug, story.slug, story.title]);
+  }, [setMark, story.collection_slug, story.id, story.slug, story.title]);
   const saveRef = useRef(save);
   saveRef.current = save;
   useEffect(() => () => saveRef.current(), []);
@@ -182,7 +183,7 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
               icon={isSaved ? 'bookmark' : 'bookmark-outline'}
               label={isSaved ? 'Remove from saved' : 'Save story'}
               active={isSaved}
-              onPress={() => stories.toggle({ slug: story.slug, title: story.title, collectionTitle: story.collection_title })}
+              onPress={() => stories.toggle({ id: story.id, slug: story.slug, title: story.title, collectionTitle: story.collection_title })}
             />
           </>
         }
@@ -325,7 +326,7 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
             label={quotes.isSaved(story.slug, selectedBlock.id) ? 'Saved' : 'Save quote'}
             onPress={() => {
               const was = quotes.isSaved(story.slug, selectedBlock.id);
-              quotes.toggle({ storySlug: story.slug, storyTitle: story.title, blockId: selectedBlock.id, text: quoteText });
+              quotes.toggle({ storyId: story.id, storySlug: story.slug, storyTitle: story.title, blockId: selectedBlock.id, text: quoteText });
               flash(was ? 'Removed' : 'Saved to your profile');
             }}
           />

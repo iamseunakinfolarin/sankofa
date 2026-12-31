@@ -10,7 +10,7 @@ This repo is the shared engine plus the first app. The phase plans are in `docs/
 3. **Living people:** the documented public record only. Political history about living people gets a legal read before publishing (`needs_legal_review`, `legal_reviewed_at`).
 4. **No live AI in the app.** No language-model, speech-synthesis or transcription call from the app or its backend. The app only plays finished, human-reviewed files.
 5. **Languages are voiced by native speakers.** Never synthesized voices. A phrase cannot be published without `audio_key` and `speaker_credit`.
-6. **Children's data is protected.** No personal data or tracking for under-13s without verifiable parental consent. Until the age screen exists (Phase 5) the app creates **no session and no identifier at all**: content is read with the publishable key only, and likes, saves and preferences stay on the device.
+6. **Children's data is protected.** No personal data or tracking for under-13s without verifiable parental consent. The age screen comes first and keeps only the age group, on the device. In kid-safe mode (under 13) the app creates **no session and no identifier at all**, writes nothing to the server and has no links out; content is read with the publishable key only. Only a reader aged 13 or over who chooses to sign in gets an account. See "Age, accounts and sync".
 7. **Every Short is labeled** "A dramatized retelling" when it uses reconstructed scenes or voices, and shows its sources.
 8. **Images are honest.** Generated art is never presented as a photograph. Archival photos carry source and licence.
 9. **No comments, no user-generated content** in version 1.
@@ -93,13 +93,13 @@ pnpm demo:web                                # static web demo with placeholder 
 - Story text lives in `story_bodies`, apart from the `stories` row, so Phase 6 can lock paid text by changing one policy. Do not put story text back on `stories` or into a list view.
 - The app reads three views: `collections_list`, `stories_list` (no text) and `story_page` (one story with text, tags, sources and its Short).
 - Block ids (`b1`, `b2`, ...) are permanent. Saved quotes and reading positions point at them. `assignBlockIds` in `content-tools/src/story.ts` keeps them across edits; never renumber.
-- Anything opened is kept on the device (`data/cache.ts`, keys start `psc:`) and shown when there is no network. Saves, quotes, reading positions and text size are on the device only (`device/reading.ts`) until accounts exist.
+- Anything opened is kept on the device (`data/cache.ts`, keys start `psc:`) and shown when there is no network. Saves, quotes, reading positions and text size are kept on the device (`device/reading.ts`); a signed-in reader's also go to their account.
 - New screens are engine components; the app adds a one-line route file under `src/app/`.
 
 ## Proverbs, phrases, people and facts
 
 - Screens are in `engine/src/daily/`; data hooks in `data/daily.ts`. The app reads `proverbs_list`, `phrases_list`, `facts_list`, `people_list` (featured people only) and `person_page` (any published person, with linked stories and Shorts).
-- Until Explore (Phase 5) exists, the Explore tab is a plain index of these four kinds.
+- The Explore tab lists these four libraries under its browse choices.
 - Recordings play through `useRecordings` (`daily/usePhraseAudio.ts`), one at a time, with the silent switch overridden. On phones a recording is saved to the device on first play (`device/audioFile.ts`); the web build plays from the address (`audioFile.web.ts`).
 - Placeholder audio in tests and the demo is a plain tone. Never generate speech, even as a placeholder.
 - Text in a script the fonts have not been checked for is refused at ingest (`fontsCanDraw` in `content-tools/src/schemas.ts`). Add the font first, then widen that check.
@@ -109,9 +109,24 @@ pnpm demo:web                                # static web demo with placeholder 
 - The screen is `engine/src/today/TodayScreen.tsx`. It reads one row of the `today_cards` view: the row for the reader's own calendar day (`device/day.ts`, `data/today.ts`).
 - **The database picks the day's cards**, in `daily_cards(date)`: the `daily_schedule` row, and for any slot that is empty, missing or unpublished, the published items of that kind taking turns by date. Do not move picking into the app; Phase 6 limits free readers there.
 - A reader can see the schedule only from yesterday to tomorrow. The static demo cannot move with the clock, so its `today_cards` file holds a year of days, worked out as the owner.
-- Opened cards, days opened (the streak), the favorite language and the reminder setting are on the device only (`ps:today:opened`, `ps:streak`, `ps:favoriteLanguage`, `ps:reminder`) until accounts exist. A streak never warns or nags.
+- Opened cards and the reminder setting are on the device only (`ps:today:opened`, `ps:reminder`). Days opened (`ps:days`, a list of dates) and the favorite language (`ps:favoriteLanguage`) are on the device and, for a signed-in reader, in their account. A streak never warns or nags.
 - The daily reminder is a local notification the phone schedules for itself (`device/reminder.ts`). No push token is requested. Its wording is fixed. The web build has no reminder (`reminder.web.ts`).
 - Schedule files are `content/schedule/<year>-<month>.json`. `content:check` lists unscheduled days and scheduled items that are not published.
+
+## Age, accounts and sync
+
+- **Age screen** (`account/AgeScreen.tsx`): shown by `AppRoot` instead of the app until answered. It asks the year of birth, keeps only `ps:ageBand` (`under_13` or `13_plus`) and never stores or sends the year. A year that might still be under the age counts as under. The age is `minimumAccountAge` in the app config.
+- **Kid-safe mode** is everything `useKidSafe()` guards. `AccountProvider` creates the only client that can hold a session, and only for `13_plus`; in kid-safe mode it does not exist, so nothing can sign in or write. Any new feature that writes to the server, identifies the reader, or links out of the app must check `useKidSafe()` / `useLinksOut()`. No analytics exist yet; when they arrive (Phase 6) they are for 13 and over only.
+- **Sign-in** is email plus a six-digit code (`signInWithOtp`, `verifyOtp`). Apple and Google come with Phase 6. The Supabase "Magic Link" email template must show `{{ .Token }}`.
+- **Sync** (`account/sync.ts`) compares the phone, the account and the last agreed state (`ps:sync:base`), so offline changes are found at the next sync. To make something new follow the reader: give its device record the server id, add it to `Snapshot`, and to `ACCOUNT_VALUES` so sign-out clears it.
+- Sign-out clears the account's data from the phone. `delete_my_account()` deletes the caller's user and, by cascade, every row of theirs. It is a `security definer` function on purpose; Supabase's advisor warns about it and that warning is expected.
+- The database refuses a profile with any age band but `13_plus`.
+- **Trying accounts on one machine:** `packages/content-tools/dev/local-backend.ts` builds a database with placeholder content and two test readers; put PostgREST in front of it. Supabase's sign-in service is not part of that, so the email-code step can only be tried against the real project.
+
+## Explore
+
+- `daily/ExploreScreen.tsx` reads `explore_index` (choices with counts); `explore/BrowseScreen.tsx` reads `explore_items` for one pillar, country or era. A person opens their person page.
+- Both views are built on the list views, so they can only contain published items. Shorts are found through the story they retell.
 
 ## Media
 

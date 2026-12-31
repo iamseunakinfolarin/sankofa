@@ -25,6 +25,8 @@ export type AppConfig = {
     /** Base URL of the share-link web site. */
     shareBaseUrl: string | undefined;
   };
+  /** The youngest age at which a reader may have an account. Younger readers get kid-safe mode. */
+  minimumAccountAge: number;
   /** Free limits. Counted on the server from Phase 6; listed here so each app can set its own. */
   limits: { freeShortsPerDay: number };
   prices: { monthlyUsd: number; annualUsd: number; annualTrialDays: number };

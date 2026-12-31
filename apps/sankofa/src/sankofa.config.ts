@@ -7,7 +7,6 @@ import { defineApp } from '@prime-sphere/engine';
 // folder, changes this file and loads its own content.
 export const app = defineApp({
   name: process.env.EXPO_PUBLIC_APP_NAME ?? '',
-  // The app opens on Shorts until the Today tab exists (Phase 4).
   initialTab: 'today',
   theme: {
     dark: {
@@ -53,6 +52,7 @@ export const app = defineApp({
     mediaBaseUrl: process.env.EXPO_PUBLIC_MEDIA_BASE_URL,
     shareBaseUrl: process.env.EXPO_PUBLIC_SHARE_BASE_URL,
   },
+  minimumAccountAge: 13,
   limits: { freeShortsPerDay: 3 },
   prices: { monthlyUsd: 4.99, annualUsd: 39.99, annualTrialDays: 7 },
   productIds: null,

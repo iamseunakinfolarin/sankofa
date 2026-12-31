@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 import { deviceReady, getDeviceValue, setDeviceValue, useDeviceValue } from './store';
 
 // The reader's own calendar day, and the count of days they opened the app.
-// Both stay on the device until accounts exist.
+// Kept on the device; for a signed-in reader the days also go to their account.
 
 /** A calendar day as "2027-01-04", in the phone's own time zone. */
 export function localDay(now = new Date()): string {
@@ -40,29 +40,31 @@ export function useToday(): string {
 }
 
 export type Streak = {
-  /** The last day the app was opened. */
-  last: string | null;
-  /** Days in a row, ending on `last`. */
+  /** Days in a row, ending on the last day opened. */
   run: number;
   /** Every day the app was ever opened. Never goes down. */
   total: number;
 };
 
-const NO_STREAK: Streak = { last: null, run: 0, total: 0 };
+/** The count of days opened and the current run, from the list of days. */
+export function streakOf(days: string[]): Streak {
+  const sorted = [...new Set(days)].sort();
+  let run = sorted.length ? 1 : 0;
+  for (let i = sorted.length - 1; i > 0 && sorted[i - 1] === addDays(sorted[i]!, -1); i--) run++;
+  return { run, total: sorted.length };
+}
 
-/** The streak after opening the app on `day`. A missed day quietly starts the run again at 1. */
-export function streakAfter(streak: Streak, day: string): Streak {
-  // Same day, or the phone's clock was moved back: nothing to count.
-  if (streak.last !== null && day <= streak.last) return streak;
-  const run = streak.last === addDays(day, -1) ? streak.run + 1 : 1;
-  return { last: day, run, total: streak.total + 1 };
+/** Adds a day to the days opened. A day earlier than the last one means the phone's clock was moved back: not counted. */
+export function daysAfter(days: string[], day: string): string[] {
+  const last = [...days].sort().at(-1);
+  return last !== undefined && day <= last ? days : [...days, day];
 }
 
 async function recordOpen(): Promise<void> {
   await deviceReady();
-  const before = getDeviceValue<Streak>('streak', NO_STREAK);
-  const after = streakAfter(before, localDay());
-  if (after !== before) setDeviceValue('streak', after);
+  const before = getDeviceValue<string[]>('days', []);
+  const after = daysAfter(before, localDay());
+  if (after !== before) setDeviceValue('days', after);
 }
 
 /** Counts today as a day opened. Mounted once, at the root. */
@@ -73,8 +75,12 @@ export function useCountDayOpened(): void {
   }, [day]);
 }
 
+const NO_DAYS: string[] = [];
+
+/** A missed day shows nothing: the run quietly starts again and the total keeps counting. */
 export function useStreak(): Streak {
-  return useDeviceValue<Streak>('streak', NO_STREAK)[0];
+  const [days] = useDeviceValue<string[]>('days', NO_DAYS);
+  return useMemo(() => streakOf(days), [days]);
 }
 
 /** Which of today's cards the reader has opened. Starts empty again each day. */

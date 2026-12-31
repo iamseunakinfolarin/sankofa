@@ -1,5 +1,6 @@
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import type { SourceCitation } from '../data/shorts';
+import { useLinksOut } from '../device/age';
 import type { Palette } from '../theme/theme';
 
 export function citation(source: SourceCitation): string {
@@ -7,8 +8,9 @@ export function citation(source: SourceCitation): string {
   return [who, source.year].filter(Boolean).join(', ');
 }
 
-/** Numbered sources. A source with a web address opens it. */
+/** Numbered sources. A source with a web address opens it, except in kid-safe mode, where nothing leads out of the app. */
 export function SourceList({ sources, palette, fonts }: { sources: SourceCitation[]; palette: Palette; fonts: { ui: string; uiBold: string } }) {
+  const linksOut = useLinksOut();
   return (
     <View style={styles.list}>
       {sources.map((source, i) => (
@@ -16,9 +18,9 @@ export function SourceList({ sources, palette, fonts }: { sources: SourceCitatio
           <Text style={[styles.number, { color: palette.textMuted, fontFamily: fonts.ui }]}>{i + 1}.</Text>
           <View style={styles.text}>
             <Text
-              style={[styles.title, { color: palette.text, fontFamily: fonts.uiBold }, source.url ? styles.link : null]}
-              onPress={source.url ? () => void Linking.openURL(source.url!) : undefined}
-              accessibilityRole={source.url ? 'link' : undefined}
+              style={[styles.title, { color: palette.text, fontFamily: fonts.uiBold }, source.url && linksOut ? styles.link : null]}
+              onPress={source.url && linksOut ? () => void Linking.openURL(source.url!) : undefined}
+              accessibilityRole={source.url && linksOut ? 'link' : undefined}
             >
               {source.title}
             </Text>
