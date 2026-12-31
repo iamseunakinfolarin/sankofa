@@ -27,6 +27,13 @@ export function AppRoot({ app }: { app: AppConfig }) {
         <Stack.Screen name="collection/[slug]" />
         <Stack.Screen name="story/[slug]" />
         <Stack.Screen name="short/[slug]" options={{ animation: 'fade' }} />
+        <Stack.Screen name="proverbs" />
+        <Stack.Screen name="proverb/[slug]" />
+        <Stack.Screen name="phrases" />
+        <Stack.Screen name="phrase/[slug]" />
+        <Stack.Screen name="people" />
+        <Stack.Screen name="person/[slug]" />
+        <Stack.Screen name="facts" />
       </Stack>
       <StatusBar style="auto" />
     </AppProvider>

@@ -1,0 +1,43 @@
+[
+  {
+    "id": "afe17975-bb93-43ab-8047-0fe256528d23",
+    "slug": "test-person",
+    "name": "Test Person",
+    "born": "1900",
+    "died": "1980",
+    "is_living": false,
+    "is_featured": true,
+    "summary": "A placeholder person. Not a real profile.",
+    "profile": "This is a placeholder profile for testing the page. It is not about a real person.\n\nA second paragraph, so the page has some length.",
+    "portrait_key": "public/people/test-person/portrait.251da09609c3.jpg",
+    "portrait_credit": "Illustration: a plain colour card made for testing",
+    "country_code": "NG",
+    "country_name": "Nigeria",
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source for a person (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      }
+    ],
+    "stories": [
+      {
+        "slug": "test-story-1",
+        "title": "Test Story 1",
+        "summary": "Placeholder story 1 of 5. Not real content.",
+        "reading_minutes": 1,
+        "collection_title": "Test Collection"
+      }
+    ],
+    "shorts": [
+      {
+        "slug": "test-short-1",
+        "title": "Test Short 1",
+        "poster_key": "public/shorts/test-short-1/poster.714443fbfb55.jpg",
+        "duration_ms": 12000
+      }
+    ]
+  }
+]

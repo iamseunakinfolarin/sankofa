@@ -1,0 +1,41 @@
+[
+  {
+    "id": "d5887a31-edde-4de7-8c3d-1ebfb175d64a",
+    "slug": "test-phrase-1",
+    "original_text": "Gbólóhùn ìdánwò 1",
+    "literal_translation": "Test phrase 1. Placeholder words.",
+    "usage_note": "A placeholder for when you would say this.",
+    "audio_key": "paid/phrases/test-phrase-1/audio.c026eafaf302.m4a",
+    "audio_ms": 1500,
+    "speaker_credit": "A test tone, not a voice",
+    "published_at": "2026-12-31T03:50:43.852Z",
+    "language_code": "yo",
+    "language_name": "Yoruba"
+  },
+  {
+    "id": "23411847-81f8-4771-ad6f-1e7a95a53738",
+    "slug": "test-phrase-2",
+    "original_text": "Gbólóhùn ìdánwò 2",
+    "literal_translation": "Test phrase 2. Placeholder words.",
+    "usage_note": "A placeholder for when you would say this.",
+    "audio_key": "paid/phrases/test-phrase-2/audio.4aaa76b3bee5.m4a",
+    "audio_ms": 1500,
+    "speaker_credit": "A test tone, not a voice",
+    "published_at": "2026-12-31T03:50:43.855Z",
+    "language_code": "ig",
+    "language_name": "Igbo"
+  },
+  {
+    "id": "efe7f284-ff25-4a5f-ad37-55aee1a9e115",
+    "slug": "test-phrase-3",
+    "original_text": "Gbólóhùn ìdánwò 3",
+    "literal_translation": "Test phrase 3. Placeholder words.",
+    "usage_note": "A placeholder for when you would say this.",
+    "audio_key": "paid/phrases/test-phrase-3/audio.f2e70d6ff4e7.m4a",
+    "audio_ms": 1500,
+    "speaker_credit": "A test tone, not a voice",
+    "published_at": "2026-12-31T03:50:43.856Z",
+    "language_code": "sw",
+    "language_name": "Swahili"
+  }
+]

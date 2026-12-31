@@ -144,6 +144,8 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
     setTimeout(() => setNote(null), 1800);
   };
 
+  const people = story.tags.filter((tag) => tag.type === 'person');
+  const proverbs = story.proverbs ?? [];
   const selectedBlock = blocks.find((b) => b.id === selected);
   const quoteText = selectedBlock && selectedBlock.type !== 'image' ? plainText(selectedBlock.text) : '';
   const shareQuote = async () => {
@@ -253,6 +255,43 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
             </View>
             <Ionicons name={offline ? 'cloud-offline-outline' : 'play-circle'} size={34} color={app.theme.dark.text} />
           </Pressable>
+        ) : null}
+
+        {people.length > 0 || proverbs.length > 0 ? (
+          <View style={[styles.section, { borderTopColor: light.border }]}>
+            <Text style={[styles.sectionTitle, { color: light.accent, fontFamily: fonts.display }]} accessibilityRole="header">
+              In this story
+            </Text>
+            {people.map((person) => (
+              <Pressable
+                key={person.slug}
+                onPress={() => router.push(`/person/${person.slug}`)}
+                style={[styles.related, { backgroundColor: light.surface, borderColor: light.border }]}
+                accessibilityRole="button"
+                testID={`story-person-${person.slug}`}
+              >
+                <Ionicons name="person-outline" size={20} color={light.emphasis} />
+                <Text style={[styles.relatedText, { color: light.text, fontFamily: fonts.uiBold }]}>{person.name}</Text>
+                <Ionicons name="chevron-forward" size={18} color={light.accent} />
+              </Pressable>
+            ))}
+            {proverbs.map((proverb) => (
+              <Pressable
+                key={proverb.slug}
+                onPress={() => router.push(`/proverb/${proverb.slug}`)}
+                style={[styles.related, { backgroundColor: light.surface, borderColor: light.border }]}
+                accessibilityRole="button"
+                testID={`story-proverb-${proverb.slug}`}
+              >
+                <Ionicons name="chatbubble-ellipses-outline" size={20} color={light.emphasis} />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[styles.relatedText, { color: light.text, fontFamily: fonts.bodyItalic }]}>{proverb.original_text}</Text>
+                  <Text style={{ color: light.textMuted, fontFamily: fonts.ui, fontSize: 13 }}>{proverb.translation}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={light.accent} />
+              </Pressable>
+            ))}
+          </View>
         ) : null}
 
         <View style={[styles.section, { borderTopColor: light.border }]}>
@@ -396,6 +435,8 @@ const styles = StyleSheet.create({
   shortPoster: { width: 54, height: 96, borderRadius: 8 },
   shortTitle: { fontSize: 19, lineHeight: 24 },
   section: { marginTop: 32, paddingTop: 22, borderTopWidth: 1, gap: 14 },
+  related: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 12, borderWidth: 1 },
+  relatedText: { flex: 1, fontSize: 16, lineHeight: 23 },
   sectionTitle: { fontSize: 22 },
   next: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 32, padding: 18, borderRadius: 14, borderWidth: 1 },
   nextTitle: { fontSize: 22, lineHeight: 28 },

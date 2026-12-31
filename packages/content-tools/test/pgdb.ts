@@ -74,10 +74,21 @@ export async function createTestDatabase(adminUrl: string): Promise<{ db: PgDb; 
   const name = `ps_test_${process.pid}_${Date.now()}`;
   const admin = new pg.Client({ connectionString: adminUrl });
   await admin.connect();
-  await admin.query(`create database ${name}`);
+  // Test files run side by side, and Postgres refuses to copy its template while another copy is in progress.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await admin.query(`create database ${name}`);
+      break;
+    } catch (error) {
+      if (attempt >= 10 || !/being accessed by other users/.test((error as Error).message)) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+    }
+  }
   const url = new URL(adminUrl);
   url.pathname = `/${name}`;
   const pool = new pg.Pool({ connectionString: url.toString() });
+  // Dropping the database at the end closes any connection still open; that is expected, not a failure.
+  pool.on('error', () => {});
   await pool.query(await readFile(join(import.meta.dirname, 'supabase-standin.sql'), 'utf8'));
   for (const file of (await readdir(MIGRATIONS)).sort()) {
     await pool.query(await readFile(join(MIGRATIONS, file), 'utf8'));

@@ -12,11 +12,17 @@ import {
   countriesSchema,
   erasSchema,
   explain,
+  factsSchema,
+  languagesSchema,
   peopleSchema,
+  phraseSchema,
+  proverbSchema,
   pillarsSchema,
   shortSchema,
   storyHeaderSchema,
   type CollectionManifest,
+  type PhraseManifest,
+  type ProverbManifest,
   type ShortManifest,
   type SourceInput,
   type StoryHeader,
@@ -34,6 +40,10 @@ export type IngestReport = {
   countries: number;
   eras: number;
   people: number;
+  languages: number;
+  proverbs: string[];
+  phrases: string[];
+  facts: string[];
   collections: string[];
   stories: string[];
   shorts: string[];
@@ -221,6 +231,49 @@ async function prepareCollection(root: string, dirName: string, problems: string
   return problems.length > before ? null : { manifest, dir, stories };
 }
 
+/** The longest a phrase or proverb recording may be. */
+const MAX_AUDIO_MS = 15_000;
+
+/** Checks a recording and returns its length, or 0 after reporting a problem. */
+async function inspectAudio(path: string, label: string, problems: string[]): Promise<number> {
+  try {
+    const { durationMs } = await inspectMp4(path);
+    if (durationMs > MAX_AUDIO_MS) {
+      problems.push(`${label}: the recording is ${(durationMs / 1000).toFixed(1)} seconds long; keep it under ${MAX_AUDIO_MS / 1000}`);
+    }
+    return durationMs;
+  } catch {
+    problems.push(`${label}: not a valid .m4a (AAC) recording`);
+    return 0;
+  }
+}
+
+/** Reads every <slug>.json in a folder against a schema. The slug must match the file name. */
+async function readFolder<S extends z.ZodType<{ slug: string }>>(
+  root: string,
+  folder: string,
+  schema: S,
+  problems: string[],
+): Promise<z.infer<S>[]> {
+  const dir = join(root, folder);
+  if (!(await exists(dir))) return [];
+  const out: z.infer<S>[] = [];
+  for (const name of (await readdir(dir)).filter((n) => n.endsWith('.json')).sort()) {
+    const label = `${folder}/${name}`;
+    const result = schema.safeParse(await readJson(join(dir, name)));
+    if (!result.success) {
+      problems.push(explain(label, result.error));
+      continue;
+    }
+    if (result.data.slug !== basename(name, '.json')) {
+      problems.push(`${label}: slug "${result.data.slug}" must match the file name`);
+      continue;
+    }
+    out.push(result.data);
+  }
+  return out;
+}
+
 function sourceRowsFor(sources: SourceInput[]): Row[] {
   return sources.map((s) => ({
     key: sourceKey(s),
@@ -266,6 +319,24 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
   const countries = await readOptional(root, 'countries.json', countriesSchema, problems);
   const eras = await readOptional(root, 'eras.json', erasSchema, problems);
   const people = await readOptional(root, 'people.json', peopleSchema, problems);
+  const languages = await readOptional(root, 'languages.json', languagesSchema, problems);
+  const facts = await readOptional(root, 'facts.json', factsSchema, problems);
+  const proverbs: ProverbManifest[] = await readFolder(root, 'proverbs', proverbSchema, problems);
+  const phrases: PhraseManifest[] = await readFolder(root, 'phrases', phraseSchema, problems);
+
+  const audioMs = new Map<string, number>();
+  for (const item of [...proverbs.map((p) => ({ ...p, folder: 'proverbs' })), ...phrases.map((p) => ({ ...p, folder: 'phrases' }))]) {
+    if (!item.audio) continue;
+    const label = `${item.folder}/${item.slug}.json`;
+    const path = join(root, item.folder, item.audio);
+    if (!(await exists(path))) problems.push(`${label}: audio file "${item.audio}" is missing`);
+    else audioMs.set(`${item.folder}/${item.slug}`, await inspectAudio(path, `${item.folder}/${item.audio}`, problems));
+  }
+  for (const person of people ?? []) {
+    if (person.portrait && !(await exists(join(root, 'people', person.portrait.file)))) {
+      problems.push(`people.json: ${person.slug}: portrait file "people/${person.portrait.file}" is missing`);
+    }
+  }
 
   const collectionsDir = join(root, 'collections');
   const collectionDirs = (await exists(collectionsDir))
@@ -292,7 +363,21 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
     pillars: new Set([...(pillars ?? []).map((p) => p.slug), ...(await db.select('pillars')).map((r) => String(r.slug))]),
     countries: new Set([...(countries ?? []).map((c) => c.code), ...(await db.select('countries')).map((r) => String(r.code))]),
     eras: new Set([...(eras ?? []).map((e) => e.slug), ...(await db.select('eras')).map((r) => String(r.slug))]),
+    languages: new Set([...(languages ?? []).map((l) => l.code), ...(await db.select('languages')).map((r) => String(r.code))]),
+    proverbs: new Set([...proverbs.map((p) => p.slug), ...(await db.select('proverbs')).map((r) => String(r.slug))]),
   };
+  for (const item of [...proverbs.map((p) => ({ ...p, folder: 'proverbs' })), ...phrases.map((p) => ({ ...p, folder: 'phrases' }))]) {
+    if (!known.languages.has(item.language)) {
+      problems.push(`${item.folder}/${item.slug}.json: language "${item.language}" is not in languages.json`);
+    }
+  }
+  for (const list of [proverbs, phrases, facts ?? []]) {
+    const seen = new Set<string>();
+    for (const item of list) {
+      if (seen.has(item.slug)) problems.push(`the slug "${item.slug}" is used twice`);
+      seen.add(item.slug);
+    }
+  }
   const peopleRows = await db.select('people');
   const living = new Map<string, boolean>(peopleRows.map((r) => [String(r.slug), Boolean(r.is_living)]));
   for (const person of people ?? []) {
@@ -329,6 +414,9 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
       for (const era of story.header.tags.eras) {
         if (!known.eras.has(era)) problems.push(`${file}: era "${era}" is not in eras.json`);
       }
+      for (const proverb of story.header.tags.proverbs) {
+        if (!known.proverbs.has(proverb)) problems.push(`${file}: proverb "${proverb}" does not exist in this folder or in the database`);
+      }
       for (const person of story.header.tags.people) {
         if (!living.has(person)) {
           problems.push(`${file}: person "${person}" is not in people.json`);
@@ -342,6 +430,13 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
   }
 
   const storySlugs = new Set([...existingStories.map((r) => String(r.slug)), ...storyOwner.keys()]);
+
+  for (const fact of facts ?? []) {
+    if (!known.pillars.has(fact.pillar)) problems.push(`facts.json: ${fact.slug}: pillar "${fact.pillar}" is not in pillars.json`);
+    if (fact.story && !storySlugs.has(fact.story)) {
+      problems.push(`facts.json: ${fact.slug}: story "${fact.story}" does not exist in this folder or in the database`);
+    }
+  }
 
   for (const { manifest } of prepared) {
     const label = `shorts/${manifest.slug}/short.json`;
@@ -364,6 +459,10 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
     countries: countries?.length ?? 0,
     eras: eras?.length ?? 0,
     people: people?.length ?? 0,
+    languages: languages?.length ?? 0,
+    proverbs: [],
+    phrases: [],
+    facts: [],
     collections: [],
     stories: [],
     shorts: [],
@@ -374,10 +473,26 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
   if (pillars) await db.upsert('pillars', pillars, 'slug');
   if (countries) await db.upsert('countries', countries, 'code');
   if (eras) await db.upsert('eras', eras, 'slug');
+  if (languages) await db.upsert('languages', languages, 'code');
 
   const pillarIds = new Map((await db.select('pillars')).map((r) => [String(r.slug), String(r.id)]));
   const countryIds = new Map((await db.select('countries')).map((r) => [String(r.code), String(r.id)]));
   const eraIds = new Map((await db.select('eras')).map((r) => [String(r.slug), String(r.id)]));
+  const languageIds = new Map((await db.select('languages')).map((r) => [String(r.code), String(r.id)]));
+
+  /** Stores an item's citations and makes its links match. */
+  const syncSources = async (itemType: string, itemId: string, sources: SourceInput[]) => {
+    const rows = await db.upsert('sources', sourceRowsFor(sources), 'key');
+    const ids = new Map(rows.map((r) => [String(r.key), String(r.id)]));
+    await syncLinks(
+      db,
+      'content_sources',
+      itemType,
+      itemId,
+      sources.map((s, i) => ({ item_type: itemType, item_id: itemId, source_id: ids.get(sourceKey(s)), sort_order: i })),
+      ['source_id'],
+    );
+  };
 
   const upload = async (key: string, path: string) => {
     const uploaded = await uploadOnce(store, key, path);
@@ -386,24 +501,83 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
   };
 
   // is_published is never sent anywhere below: new items start unpublished and published ones stay as they are.
-  if (people) {
-    await db.upsert(
+  for (const person of people ?? []) {
+    const portraitPath = person.portrait ? join(root, 'people', person.portrait.file) : null;
+    const [row] = await db.upsert(
       'people',
-      people.map((person) => ({
-        slug: person.slug,
-        name: person.name,
-        born: person.born ?? null,
-        died: person.died ?? null,
-        is_living: person.is_living,
-        country_id: person.country ? countryIds.get(person.country) : null,
-        summary: person.summary ?? null,
-        reviewed_by: person.review.reviewed_by,
-        reviewed_at: person.review.reviewed_at,
-      })),
+      [
+        {
+          slug: person.slug,
+          name: person.name,
+          born: person.born ?? null,
+          died: person.died ?? null,
+          is_living: person.is_living,
+          country_id: person.country ? countryIds.get(person.country) : null,
+          summary: person.summary ?? null,
+          profile: person.profile ?? null,
+          is_featured: person.featured,
+          portrait_key: portraitPath ? await upload(await mediaKey('public', `people/${person.slug}`, 'portrait', portraitPath), portraitPath) : null,
+          portrait_credit: person.portrait?.credit ?? null,
+          needs_legal_review: person.needs_legal_review,
+          legal_reviewed_at: person.legal_reviewed_at ?? null,
+          reviewed_by: person.review.reviewed_by,
+          reviewed_at: person.review.reviewed_at,
+        },
+      ],
       'slug',
     );
+    await syncSources('person', String(row!.id), person.sources);
   }
   const personIds = new Map((await db.select('people')).map((r) => [String(r.slug), String(r.id)]));
+
+  for (const proverb of proverbs) {
+    const audioPath = proverb.audio ? join(root, 'proverbs', proverb.audio) : null;
+    const [row] = await db.upsert(
+      'proverbs',
+      [
+        {
+          slug: proverb.slug,
+          language_id: languageIds.get(proverb.language),
+          original_text: proverb.original_text,
+          translation: proverb.translation,
+          meaning: proverb.meaning ?? null,
+          story_text: proverb.story ?? null,
+          people_group: proverb.people_group,
+          audio_key: audioPath ? await upload(await mediaKey('paid', `proverbs/${proverb.slug}`, 'audio', audioPath), audioPath) : null,
+          reviewed_by: proverb.review.reviewed_by,
+          reviewed_at: proverb.review.reviewed_at,
+        },
+      ],
+      'slug',
+    );
+    await syncSources('proverb', String(row!.id), proverb.sources);
+    report.proverbs.push(proverb.slug);
+  }
+  const proverbIds = new Map((await db.select('proverbs')).map((r) => [String(r.slug), String(r.id)]));
+
+  for (const phrase of phrases) {
+    const audioPath = join(root, 'phrases', phrase.audio);
+    await db.upsert(
+      'phrases',
+      [
+        {
+          slug: phrase.slug,
+          language_id: languageIds.get(phrase.language),
+          original_text: phrase.original_text,
+          literal_translation: phrase.literal_translation,
+          usage_note: phrase.usage_note ?? null,
+          // Under paid/ so Phase 6 can keep the archive for subscribers.
+          audio_key: await upload(await mediaKey('paid', `phrases/${phrase.slug}`, 'audio', audioPath), audioPath),
+          audio_ms: audioMs.get(`phrases/${phrase.slug}`) ?? null,
+          speaker_credit: phrase.speaker_credit,
+          reviewed_by: phrase.review.reviewed_by,
+          reviewed_at: phrase.review.reviewed_at,
+        },
+      ],
+      'slug',
+    );
+    report.phrases.push(phrase.slug);
+  }
 
   for (const { manifest, dir, stories } of collections) {
     const cover = manifest.cover
@@ -499,6 +673,7 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
           ...header.tags.countries.map((code) => ({ item_type: 'story', item_id: storyId, tag_type: 'country', tag_id: countryIds.get(code) })),
           ...header.tags.eras.map((era) => ({ item_type: 'story', item_id: storyId, tag_type: 'era', tag_id: eraIds.get(era) })),
           ...header.tags.people.map((person) => ({ item_type: 'story', item_id: storyId, tag_type: 'person', tag_id: personIds.get(person) })),
+          ...header.tags.proverbs.map((proverb) => ({ item_type: 'story', item_id: storyId, tag_type: 'proverb', tag_id: proverbIds.get(proverb) })),
         ],
         ['tag_type', 'tag_id'],
       );
@@ -508,6 +683,25 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
   }
 
   const storyIds = new Map((await db.select('stories')).map((r) => [String(r.slug), String(r.id)]));
+
+  for (const fact of facts ?? []) {
+    const [row] = await db.upsert(
+      'facts',
+      [
+        {
+          slug: fact.slug,
+          pillar_id: pillarIds.get(fact.pillar),
+          text: fact.text,
+          story_id: fact.story ? storyIds.get(fact.story) : null,
+          reviewed_by: fact.review.reviewed_by,
+          reviewed_at: fact.review.reviewed_at,
+        },
+      ],
+      'slug',
+    );
+    await syncSources('fact', String(row!.id), fact.sources);
+    report.facts.push(fact.slug);
+  }
 
   for (const { manifest, dir, durationMs } of prepared) {
     const folder = `shorts/${manifest.slug}`;

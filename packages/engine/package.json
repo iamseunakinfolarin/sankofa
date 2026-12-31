@@ -17,32 +17,36 @@
     "@react-native-async-storage/async-storage": "*",
     "@supabase/supabase-js": "*",
     "expo": "*",
+    "expo-audio": "*",
     "expo-font": "*",
     "expo-image": "*",
+    "expo-linear-gradient": "*",
     "expo-router": "*",
     "expo-status-bar": "*",
     "expo-video": "*",
     "react": "*",
     "react-native": "*",
     "react-native-safe-area-context": "*",
-    "expo-linear-gradient": "*"
+    "expo-file-system": "*"
   },
   "devDependencies": {
-    "@types/react": "~19.3.4",
-    "tsx": "4.23.16",
-    "typescript": "~6.0.3",
     "@expo/vector-icons": "^15.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@supabase/supabase-js": "^2.121.0",
+    "@types/react": "~19.3.4",
     "expo": "~58.1.5",
+    "expo-audio": "~58.0.12",
+    "expo-file-system": "~58.0.18",
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
+    "expo-linear-gradient": "~58.0.4",
     "expo-router": "~58.1.2",
     "expo-status-bar": "~58.0.6",
     "expo-video": "~58.0.14",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
-    "expo-linear-gradient": "~58.0.4"
+    "tsx": "4.23.16",
+    "typescript": "~6.0.3"
   }
 }
