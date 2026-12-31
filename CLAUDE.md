@@ -69,6 +69,13 @@ pnpm demo:web                                # static web demo with placeholder 
 
 `pnpm demo:web` exports the web build and copies `packages/content-tools/dev/demo-site/` into it: one JSON file per database view, three placeholder clips and five placeholder stories. It needs no Supabase or R2, and `vercel.json` deploys it. It is for trying the app in a browser, not a product: the clips are test cards. Regenerate the demo files with `tsx dev/build-demo-site.ts <local postgres url>` from `packages/content-tools` after a schema or player change. In the demo, `EXPO_PUBLIC_SUPABASE_URL=/` means "this same site" (web only): the engine then reads the JSON files and applies `eq` filters, order and limit itself (`data/staticBackend.ts`). A query that needs any other filter must be added there, or the demo breaks.
 
+## Sankofa's Supabase project
+
+- Sankofa's database is the project with ref `ahygofcjwfhzbyqbuxwe` (us-east-1), created 31 December 2026. Its URL is `https://ahygofcjwfhzbyqbuxwe.supabase.co`. The publishable key is read from the project's API settings, not stored in git.
+- `20261228000000_init.sql` **has been applied there** (in three parts: `init_1_tables`, `init_2_rules`, `init_3_access`). It is now frozen: every schema change is a new migration file, applied to the project in the same change.
+- Because it was applied in parts under other names, do not run `supabase db push` against this project without first marking the init migration as applied (`supabase migration repair --status applied 20261228000000`).
+- The project holds no content yet. `content:ingest` needs `SUPABASE_SECRET_KEY` and the `R2_*` values in `.env.local`.
+
 ## Publishing rules (enforced by database triggers)
 
 - Publishing needs `reviewed_by`, `reviewed_at` and enough sources: story 2, Short 1, fact 1.
