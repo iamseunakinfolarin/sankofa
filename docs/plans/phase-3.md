@@ -1,6 +1,6 @@
 # Phase 3 plan: Proverbs, phrases, Great Africans, facts
 
-Status: waiting for approval. No application code is written until this is approved.
+Status: approved 31 December 2026 with all five recommendations, and built. Section 9 lists what changed during the build.
 
 From the brief: "Their screens, phrase audio playback, archives."
 Done when: "Sample phrases play audio, proverbs show as text, and a Great African page gathers all linked stories."
@@ -120,3 +120,14 @@ Each has my recommendation first.
 - **Sample content:** 7 proverbs, 7 phrases with recordings, 3 Great Africans with portraits and their credits, 7 facts, with sources and a reviewer.
 - **Native speakers** for the Yoruba, Igbo, Hausa and Swahili recordings, and how each wants to be credited.
 - **The R2 bucket**, still. Phrase audio has nowhere to live without it.
+
+## 9. What changed during the build
+
+- **Languages file.** Proverbs and phrases need a language, so `languages.json` is now ingested.
+- **A portrait is optional.** A Great African can be published without a portrait. A portrait without a credit is refused, at ingest and by the database.
+- **Proverbs must credit their people.** The database now refuses to publish a proverb with no `people_group`.
+- **Facts have a list, not a page each.** A fact is one sentence with its source and story link, so a card in the list is the whole of it. Phase 4 shows the day's fact on Today.
+- **Any published person has a page**, not only Great Africans, so a name on a story can always be opened. Only featured people appear in the library.
+- **A third, small migration.** New views were given Supabase's default permissions as well as the intended read access. They were harmless on views, but the project's rule is explicit grants only, so a follow-up migration removes them. The rule is now written down for every later migration.
+- **Offline audio.** On phones a recording is saved to the device the first time it plays. In the web demo the browser keeps its own copy instead, which the app does not control.
+- **Mono is asked for, not checked.** The ingest checks that a recording is a valid `.m4a` under 15 seconds. It does not check the channel count.

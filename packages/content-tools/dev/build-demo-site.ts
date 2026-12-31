@@ -1,4 +1,4 @@
-// Builds the static files for the web demo: three placeholder Shorts and five placeholder stories run through the
+// Builds the static files for the web demo: three placeholder Shorts, five placeholder stories and a few placeholder proverbs, phrases, facts and one person run through the
 // real ingest and publish steps, then written out as files a plain web host can serve.
 //
 //   demo-site/rest/v1/<view>        what the app would read from Supabase, one file per view
@@ -25,21 +25,25 @@ async function main() {
   const t = await createTestDatabase(adminUrl);
   try {
     await rm(out, { recursive: true, force: true });
-    await makeFixtureContent(work, { seconds: 12, stories: true });
+    await makeFixtureContent(work, { seconds: 12, stories: true, daily: true });
     const report = await ingest(work, t.db, new FolderStore(join(out, 'media')));
     // Stories before their collection: a collection cannot be published while it is empty.
     for (const slug of report.stories) await setPublished(t.db, `story:${slug}`, true);
     for (const slug of report.collections) await setPublished(t.db, `collection:${slug}`, true);
     for (const slug of report.shorts) await setPublished(t.db, `short:${slug}`, true);
     await setPublished(t.db, 'person:test-person', true);
+    for (const slug of report.proverbs) await setPublished(t.db, `proverb:${slug}`, true);
+    for (const slug of report.phrases) await setPublished(t.db, `phrase:${slug}`, true);
+    for (const slug of report.facts) await setPublished(t.db, `fact:${slug}`, true);
 
     // Read each view the way the app does: as the anonymous role.
     await mkdir(join(out, 'rest/v1'), { recursive: true });
     const client = await t.pool.connect();
     await client.query('begin; set local role anon');
     const counts: string[] = [];
-    for (const view of ['shorts_feed', 'collections_list', 'stories_list', 'story_page']) {
-      const { rows } = await client.query(`select * from ${view} order by sort_order, slug`);
+    const views = ['shorts_feed', 'collections_list', 'stories_list', 'story_page', 'proverbs_list', 'phrases_list', 'facts_list', 'people_list', 'person_page'];
+    for (const view of views) {
+      const { rows } = await client.query(`select * from ${view} order by slug`);
       await writeFile(join(out, 'rest/v1', view), JSON.stringify(rows, null, 2) + '\n');
       counts.push(`${view} ${rows.length}`);
     }

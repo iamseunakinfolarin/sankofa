@@ -110,19 +110,98 @@ public/shorts/<slug>/captions.<hash>.json
 
 The same file always gets the same name, so nothing is uploaded twice. A changed file gets a new name, so phones never show a stale copy.
 
-## People (`people.json`)
+## Languages (`languages.json`)
 
-A list at the top of the content folder. Stories tag people by slug.
+```json
+[{ "code": "yo", "name": "Yoruba" }, { "code": "sw", "name": "Swahili" }]
+```
+
+Proverbs and phrases name a language by its code. Only languages written in Latin letters are accepted for now: the app's fonts have been checked for Yoruba, Igbo, Hausa and Swahili, and text in another script is refused until a font is added for it.
+
+## People (`people.json` and the `people/` folder)
+
+A list at the top of the content folder. Stories tag people by slug. Portrait files go in `people/`.
 
 ```json
 [
-  { "slug": "funmilayo-ransome-kuti", "name": "Funmilayo Ransome-Kuti", "born": "1900", "died": "1978",
-    "is_living": false, "country": "NG", "summary": "One or two sentences.",
-    "review": { "reviewed_by": "Name of reviewer", "reviewed_at": "2026-12-28" } }
+  {
+    "slug": "funmilayo-ransome-kuti",
+    "name": "Funmilayo Ransome-Kuti",
+    "born": "1900",
+    "died": "1978",
+    "is_living": false,
+    "country": "NG",
+    "summary": "One line for cards. Up to 200 characters.",
+    "featured": true,
+    "profile": "The short profile.\n\nParagraphs are separated by a blank line.",
+    "portrait": { "file": "funmilayo-ransome-kuti.jpg", "credit": "Photo: source and licence" },
+    "sources": [{ "title": "A cited work", "author": "Its author", "year": 1997 }],
+    "review": { "reviewed_by": "Name of reviewer", "reviewed_at": "2026-12-28" }
+  }
 ]
 ```
 
-`is_living` is required. A story that tags a living person must set `needs_legal_review: true`, and it cannot be published until `legal_reviewed_at` is filled in. Portraits and full profiles arrive in Phase 3.
+- `is_living` is required.
+- `featured: true` makes the person a Great African: they appear in the library and get a profile page. A featured person needs a `profile` and at least one source.
+- A person who is only named in stories needs just a name, `is_living` and a review.
+- A portrait is optional, but one without a `credit` is refused. The credit says where the image came from and its licence, or that it is an illustration.
+- **Living people.** A story that tags a living person must set `needs_legal_review: true`. So must a featured profile of a living person. Neither can be published until `legal_reviewed_at` is filled in.
+
+## Proverbs (`proverbs/<slug>.json`)
+
+```json
+{
+  "slug": "the-child-who-is-not-embraced",
+  "language": "yo",
+  "original_text": "The proverb in its own language.",
+  "translation": "The English translation.",
+  "meaning": "What it means.",
+  "story": "The short story behind it.",
+  "people_group": "Yoruba",
+  "sources": [],
+  "review": { "reviewed_by": "A reviewer who speaks the language", "reviewed_at": "2026-12-28" }
+}
+```
+
+- The file name is the slug.
+- `people_group` is required: the people the proverb comes from are always credited.
+- Sources are optional, and shown when given. The reviewer should speak the language.
+- Proverbs are text only for now. When a native speaker records one, add `"audio": "<slug>.m4a"` and put the file beside the JSON; the app then shows a Listen button.
+
+## Phrases (`phrases/<slug>.json`)
+
+```json
+{
+  "slug": "good-morning-yoruba",
+  "language": "yo",
+  "original_text": "The phrase in its own language.",
+  "literal_translation": "What it says, word for word.",
+  "usage_note": "When you would say it.",
+  "audio": "good-morning-yoruba.m4a",
+  "speaker_credit": "Name of the speaker, as they want to be credited",
+  "review": { "reviewed_by": "Name of reviewer", "reviewed_at": "2026-12-28" }
+}
+```
+
+- **Audio is recorded by a native speaker. Never a synthesized voice.** `speaker_credit` is required.
+- One `.m4a` file (AAC) per phrase, mono, under 15 seconds, beside the JSON file.
+
+## Facts (`facts.json`)
+
+```json
+[
+  {
+    "slug": "timbuktu-manuscripts",
+    "pillar": "african-history",
+    "text": "One short fact. Up to 280 characters.",
+    "story": "the-libraries-of-timbuktu",
+    "sources": [{ "title": "A cited work", "year": 2008 }],
+    "review": { "reviewed_by": "Name of reviewer", "reviewed_at": "2026-12-28" }
+  }
+]
+```
+
+Every fact needs at least one source. `story` is optional and links to the story that tells more.
 
 ## Collections and stories
 
@@ -167,6 +246,7 @@ tags:
   countries: [NG]
   eras: [independence]
   people: [nnamdi-azikiwe]
+  proverbs: [a-proverb-slug]
 images:
   - file: lagos-1960.jpg
     alt: Crowds at the Lagos racecourse at night

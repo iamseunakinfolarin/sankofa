@@ -3,6 +3,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useApp } from '../config/app';
 import { useSavedQuotes, useSavedStories } from '../device/reading';
+import { useSavedItems, type SavedItem } from '../device/saved';
+
+const KINDS: { type: SavedItem['type']; title: string; href: (slug: string) => string }[] = [
+  { type: 'proverb', title: 'PROVERBS', href: (slug) => `/proverb/${slug}` },
+  { type: 'phrase', title: 'PHRASES', href: (slug) => `/phrase/${slug}` },
+  { type: 'fact', title: 'FACTS', href: () => '/facts' },
+];
 
 /** Profile. For now it holds what the reader has saved; the rest arrives in later phases. */
 export function ProfileScreen() {
@@ -10,7 +17,8 @@ export function ProfileScreen() {
   const router = useRouter();
   const { saved } = useSavedStories();
   const { quotes, toggle } = useSavedQuotes();
-  const empty = saved.length === 0 && quotes.length === 0;
+  const items = useSavedItems();
+  const empty = saved.length === 0 && quotes.length === 0 && items.items.length === 0;
 
   return (
     <ScrollView style={{ backgroundColor: light.background }} contentContainerStyle={styles.content} testID="profile">
@@ -19,7 +27,7 @@ export function ProfileScreen() {
       </Text>
       {empty ? (
         <Text style={[styles.body, { color: light.textMuted, fontFamily: fonts.ui }]}>
-          Stories and quotes you save appear here. They are kept on this device.
+          Stories, quotes, proverbs, phrases and facts you save appear here. They are kept on this device.
         </Text>
       ) : null}
 
@@ -59,6 +67,33 @@ export function ProfileScreen() {
           </View>
         </View>
       ))}
+
+      {KINDS.map((kind) => {
+        const list = items.items.filter((item) => item.type === kind.type);
+        if (list.length === 0) return null;
+        return (
+          <View key={kind.type} style={{ gap: 12 }}>
+            <Text style={[styles.kicker, { color: light.emphasis, fontFamily: fonts.uiBold }]}>{kind.title}</Text>
+            {list.map((item) => (
+              <View key={item.slug} style={[styles.quote, { backgroundColor: light.surface, borderColor: light.border }]} testID={`saved-${item.type}-${item.slug}`}>
+                <Text
+                  onPress={() => router.push(kind.href(item.slug))}
+                  style={[styles.quoteText, { color: light.text, fontFamily: item.type === 'proverb' ? fonts.bodyItalic : fonts.body }]}
+                  accessibilityRole="link"
+                >
+                  {item.text}
+                </Text>
+                <View style={styles.quoteFoot}>
+                  <Text style={[styles.rowMeta, { color: light.textMuted, fontFamily: fonts.ui, flex: 1 }]}>{item.detail ?? ''}</Text>
+                  <Pressable onPress={() => items.toggle(item)} hitSlop={10} accessibilityRole="button" accessibilityLabel="Remove">
+                    <Ionicons name="trash-outline" size={18} color={light.textMuted} />
+                  </Pressable>
+                </View>
+              </View>
+            ))}
+          </View>
+        );
+      })}
 
       <Text style={[styles.body, styles.later, { color: light.textMuted, fontFamily: fonts.ui }]}>
         Your streak, subscription and settings will live here.

@@ -52,6 +52,8 @@ export type StoryPage = StoryListing & {
   tags: StoryTag[];
   sources: SourceCitation[];
   short: { slug: string; title: string; poster_key: string; duration_ms: number } | null;
+  /** Proverbs linked to the story. Missing in copies saved before proverbs existed. */
+  proverbs?: { slug: string; original_text: string; translation: string }[];
 };
 
 async function rows<T>(query: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {

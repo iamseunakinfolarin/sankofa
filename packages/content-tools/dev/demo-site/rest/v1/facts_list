@@ -1,0 +1,59 @@
+[
+  {
+    "id": "947619ca-7830-4399-9d6a-09d7cd8a2542",
+    "slug": "test-fact-1",
+    "text": "Test fact 1. A placeholder sentence, not a real fact.",
+    "published_at": "2026-12-31T03:50:43.858Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "story_slug": "test-story-1",
+    "story_title": "Test Story 1",
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source for fact 1 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      }
+    ]
+  },
+  {
+    "id": "bd6e0e3e-3b04-4f20-9b65-7faca705705a",
+    "slug": "test-fact-2",
+    "text": "Test fact 2. A placeholder sentence, not a real fact.",
+    "published_at": "2026-12-31T03:50:43.860Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "story_slug": null,
+    "story_title": null,
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source for fact 2 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      }
+    ]
+  },
+  {
+    "id": "e32b6231-27b6-4c7c-9274-79fb640edb60",
+    "slug": "test-fact-3",
+    "text": "Test fact 3. A placeholder sentence, not a real fact.",
+    "published_at": "2026-12-31T03:50:43.861Z",
+    "pillar_slug": "african-history",
+    "pillar_name": "African history",
+    "story_slug": null,
+    "story_title": null,
+    "sources": [
+      {
+        "url": null,
+        "year": 2026,
+        "title": "Test source for fact 3 (not a real citation)",
+        "author": "Test Fixture",
+        "publisher": null
+      }
+    ]
+  }
+]
