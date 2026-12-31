@@ -203,6 +203,21 @@ A list at the top of the content folder. Stories tag people by slug. Portrait fi
 
 Every fact needs at least one source. `story` is optional and links to the story that tells more.
 
+## The daily schedule (`schedule/<year>-<month>.json`)
+
+One file per month, named after the month (`2027-01.json`), holding one entry per day:
+
+```json
+[
+  { "date": "2027-01-04", "story": "the-libraries-of-timbuktu", "proverb": "a-proverb-slug", "phrase": "good-morning-yoruba", "person": "funmilayo-ransome-kuti", "fact": "timbuktu-manuscripts" },
+  { "date": "2027-01-05", "short": "a-short-slug", "proverb": "another-proverb" }
+]
+```
+
+- Items are named by slug. The story of the day is a `story` or a `short`, not both.
+- **Anything left out is filled in by the app.** A missing slot, a missing day, or an item that is not published yet gets the next published item of that kind in rotation, the same for every reader. Phrases rotate through the languages day by day.
+- A slug that does not exist is refused. `content:check` lists days with no entry in the next 30, and scheduled items that are still unpublished.
+
 ## Collections and stories
 
 ```

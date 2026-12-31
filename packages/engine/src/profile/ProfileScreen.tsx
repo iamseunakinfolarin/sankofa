@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useApp } from '../config/app';
 import { useSavedQuotes, useSavedStories } from '../device/reading';
 import { useSavedItems, type SavedItem } from '../device/saved';
+import { DailySettings } from './DailySettings';
 
 const KINDS: { type: SavedItem['type']; title: string; href: (slug: string) => string }[] = [
   { type: 'proverb', title: 'PROVERBS', href: (slug) => `/proverb/${slug}` },
@@ -11,7 +12,7 @@ const KINDS: { type: SavedItem['type']; title: string; href: (slug: string) => s
   { type: 'fact', title: 'FACTS', href: () => '/facts' },
 ];
 
-/** Profile. For now it holds what the reader has saved; the rest arrives in later phases. */
+/** Profile: what the reader has saved, and their daily settings. The rest arrives in later phases. */
 export function ProfileScreen() {
   const { light, fonts } = useApp().theme;
   const router = useRouter();
@@ -95,8 +96,10 @@ export function ProfileScreen() {
         );
       })}
 
+      <DailySettings />
+
       <Text style={[styles.body, styles.later, { color: light.textMuted, fontFamily: fonts.ui }]}>
-        Your streak, subscription and settings will live here.
+        Your subscription, privacy and terms will live here.
       </Text>
     </ScrollView>
   );

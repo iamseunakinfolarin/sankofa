@@ -1,11 +1,11 @@
 import { execFile } from 'node:child_process';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-export type FixtureOptions = { seconds?: number; fastStart?: boolean; /** Also write people and a collection of five stories. */ stories?: boolean; /** Also write languages, proverbs, phrases, facts and a featured person. Needs stories. */ daily?: boolean };
+export type FixtureOptions = { seconds?: number; fastStart?: boolean; /** Also write people and a collection of five stories. */ stories?: boolean; /** Also write languages, proverbs, phrases, facts and a featured person. Needs stories. */ daily?: boolean; /** Also write a week of daily picks, with holes. Needs daily. */ schedule?: boolean };
 
 const COLORS = ['0x27306B', '0xB5482A', '0x3D5A3A'];
 const REVIEW = { reviewed_by: 'Test Fixture', reviewed_at: '2026-12-28' };
@@ -152,6 +152,37 @@ export async function makeFixtureDaily(root: string): Promise<void> {
   );
 }
 
+/** The Monday the placeholder week starts on. */
+export const FIXTURE_WEEK = '2027-01-04';
+
+/**
+ * A week of daily picks over the placeholder items, with the three kinds of hole the app must cope with:
+ * a day with no entry (Wednesday), a day missing its phrase (Thursday), and a day naming an item that is
+ * never published (Friday's fact, "test-fact-draft").
+ */
+export async function makeFixtureSchedule(root: string): Promise<void> {
+  const factsPath = join(root, 'facts.json');
+  const facts = JSON.parse(await readFile(factsPath, 'utf8'));
+  facts.push({ ...facts[0], slug: 'test-fact-draft', text: 'A draft fact that is never published.', story: undefined });
+  await writeFile(factsPath, JSON.stringify(facts, null, 2));
+  await mkdir(join(root, 'schedule'), { recursive: true });
+  await writeFile(
+    join(root, 'schedule', '2027-01.json'),
+    JSON.stringify(
+      [
+        { date: '2027-01-04', story: 'test-story-2', proverb: 'test-proverb-2', phrase: 'test-phrase-3', person: 'test-person', fact: 'test-fact-3' },
+        { date: '2027-01-05', short: 'test-short-2', proverb: 'test-proverb-3', phrase: 'test-phrase-1', fact: 'test-fact-1' },
+        { date: '2027-01-07', story: 'test-story-4', proverb: 'test-proverb-1', fact: 'test-fact-2' },
+        { date: '2027-01-08', story: 'test-story-5', proverb: 'test-proverb-3', phrase: 'test-phrase-2', fact: 'test-fact-draft' },
+        { date: '2027-01-09', story: 'test-story-1', proverb: 'test-proverb-2', phrase: 'test-phrase-3', fact: 'test-fact-1' },
+        { date: '2027-01-10', short: 'test-short-3', proverb: 'test-proverb-1', phrase: 'test-phrase-1', fact: 'test-fact-2' },
+      ],
+      null,
+      2,
+    ),
+  );
+}
+
 /**
  * Writes a content folder with three placeholder Shorts made by ffmpeg.
  * These are test files, not content: plain colour cards with a tone.
@@ -192,6 +223,7 @@ export async function makeFixtureContent(root: string, opts: FixtureOptions = {}
     await makeFixtureCollection(root, { proverb: opts.daily });
   }
   if (opts.daily) await makeFixtureDaily(root);
+  if (opts.schedule) await makeFixtureSchedule(root);
 
   for (let n = 1; n <= 3; n++) {
     const slug = `test-short-${n}`;
