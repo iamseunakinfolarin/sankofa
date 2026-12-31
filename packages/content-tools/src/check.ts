@@ -35,12 +35,25 @@ export async function check(db: ContentDb, today = new Date()): Promise<CheckRep
     }
   }
 
-  const scheduled = new Set((await db.select('daily_schedule')).map((r) => String(r.date).slice(0, 10)));
+  const schedule = new Map((await db.select('daily_schedule')).map((r) => [String(r.date).slice(0, 10), r]));
+  const published = new Map<string, Map<string, { slug: string; live: boolean }>>();
+  for (const [type, table] of Object.entries(CONTENT_TABLES)) {
+    published.set(type, new Map((await db.select(table)).map((r) => [String(r.id), { slug: String(r.slug), live: Boolean(r.is_published) }])));
+  }
   for (let i = 0; i < 30; i++) {
     const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + i))
       .toISOString()
       .slice(0, 10);
-    if (!scheduled.has(day)) report.missingScheduleDays.push(day);
+    const row = schedule.get(day);
+    if (!row) {
+      report.missingScheduleDays.push(day);
+      continue;
+    }
+    // A scheduled item that is not published is skipped by the app, which then picks something else.
+    for (const type of ['story', 'short', 'proverb', 'phrase', 'person', 'fact']) {
+      const item = row[`${type}_id`] ? published.get(type)!.get(String(row[`${type}_id`])) : undefined;
+      if (item && !item.live) report.problems.push(`schedule ${day}: ${type}:${item.slug} is not published, so the app will pick another`);
+    }
   }
   return report;
 }

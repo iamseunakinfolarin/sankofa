@@ -180,6 +180,22 @@ export const factsSchema = z.array(
   }),
 );
 
+/** One month of daily picks: schedule/<year>-<month>.json. Any slot can be left out; the app then picks by rotation. */
+export const scheduleSchema = z.array(
+  z
+    .object({
+      date: isoDate,
+      // The story of the day is a story or a Short, not both.
+      story: slug.optional(),
+      short: slug.optional(),
+      proverb: slug.optional(),
+      phrase: slug.optional(),
+      person: slug.optional(),
+      fact: slug.optional(),
+    })
+    .refine((day) => !(day.story && day.short), { message: 'name a story or a Short for the day, not both', path: ['short'] }),
+);
+
 export const collectionSchema = z.object({
   slug,
   title: z.string().min(1).max(120),

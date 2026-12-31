@@ -57,6 +57,7 @@ async function main(): Promise<void> {
     console.log(`Proverbs (${report.proverbs.length}): ${report.proverbs.join(', ') || 'none'}`);
     console.log(`Phrases (${report.phrases.length}): ${report.phrases.join(', ') || 'none'}`);
     console.log(`Facts (${report.facts.length}): ${report.facts.join(', ') || 'none'}`);
+    console.log(`Schedule: ${report.scheduledDays.length} day(s)`);
     console.log(`Also: ${report.pillars} pillar(s), ${report.countries} countries, ${report.eras} era(s), ${report.people} people, ${report.languages} language(s)`);
     console.log(`Media: ${report.uploaded.length} uploaded, ${report.alreadyStored.length} already stored`);
     console.log('New content is unpublished. Publish with: npm run content:publish -- <slug>');

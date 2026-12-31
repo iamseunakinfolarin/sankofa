@@ -17,6 +17,7 @@ import {
   peopleSchema,
   phraseSchema,
   proverbSchema,
+  scheduleSchema,
   pillarsSchema,
   shortSchema,
   storyHeaderSchema,
@@ -44,6 +45,8 @@ export type IngestReport = {
   proverbs: string[];
   phrases: string[];
   facts: string[];
+  /** Dates that now have a schedule row. */
+  scheduledDays: string[];
   collections: string[];
   stories: string[];
   shorts: string[];
@@ -452,6 +455,40 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
     }
   }
 
+  // The daily schedule: every pick must exist, here or in the database.
+  const SLOTS = [
+    { field: 'story', table: 'stories', known: storySlugs },
+    { field: 'short', table: 'shorts', known: new Set([...prepared.map((p) => p.manifest.slug), ...(await db.select('shorts')).map((r) => String(r.slug))]) },
+    { field: 'proverb', table: 'proverbs', known: known.proverbs },
+    { field: 'phrase', table: 'phrases', known: new Set([...phrases.map((p) => p.slug), ...(await db.select('phrases')).map((r) => String(r.slug))]) },
+    { field: 'person', table: 'people', known: new Set(living.keys()) },
+    { field: 'fact', table: 'facts', known: new Set([...(facts ?? []).map((f) => f.slug), ...(await db.select('facts')).map((r) => String(r.slug))]) },
+  ] as const;
+  const days: z.infer<typeof scheduleSchema> = [];
+  const scheduleDir = join(root, 'schedule');
+  for (const name of (await exists(scheduleDir)) ? (await readdir(scheduleDir)).filter((n) => n.endsWith('.json')).sort() : []) {
+    const label = `schedule/${name}`;
+    const month = basename(name, '.json');
+    if (!/^\d{4}-\d{2}$/.test(month)) {
+      problems.push(`${label}: name the file after its month, for example 2027-01.json`);
+      continue;
+    }
+    const parsed = scheduleSchema.safeParse(await readJson(join(scheduleDir, name)));
+    if (!parsed.success) {
+      problems.push(explain(label, parsed.error));
+      continue;
+    }
+    for (const day of parsed.data) {
+      if (!day.date.startsWith(month) || Number.isNaN(Date.parse(day.date))) problems.push(`${label}: ${day.date} is not a day in ${month}`);
+      if (days.some((d) => d.date === day.date)) problems.push(`${label}: ${day.date} appears twice`);
+      for (const slot of SLOTS) {
+        const wanted = day[slot.field];
+        if (wanted && !slot.known.has(wanted)) problems.push(`${label}: ${day.date}: ${slot.field} "${wanted}" does not exist in this folder or in the database`);
+      }
+      days.push(day);
+    }
+  }
+
   if (problems.length > 0) throw new ContentError(problems);
 
   const report: IngestReport = {
@@ -463,6 +500,7 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
     proverbs: [],
     phrases: [],
     facts: [],
+    scheduledDays: [],
     collections: [],
     stories: [],
     shorts: [],
@@ -758,6 +796,21 @@ export async function ingest(root: string, db: ContentDb, store: MediaStore): Pr
       ['tag_type', 'tag_id'],
     );
     report.shorts.push(manifest.slug);
+  }
+
+  if (days.length > 0) {
+    const ids = new Map<string, Map<string, string>>();
+    for (const slot of SLOTS) ids.set(slot.field, new Map((await db.select(slot.table)).map((r) => [String(r.slug), String(r.id)])));
+    await db.upsert(
+      'daily_schedule',
+      days.map((day) => {
+        const row: Row = { date: day.date };
+        for (const slot of SLOTS) row[`${slot.field}_id`] = day[slot.field] ? ids.get(slot.field)!.get(day[slot.field]!) : null;
+        return row;
+      }),
+      'date',
+    );
+    report.scheduledDays = days.map((day) => day.date);
   }
 
   return report;
