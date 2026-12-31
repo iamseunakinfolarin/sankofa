@@ -1,6 +1,6 @@
 [
   {
-    "id": "01d05189-9a46-4eb4-8dd6-fc92efa3a0b7",
+    "id": "a7e99317-0a6a-4910-922a-9ef499bbb628",
     "slug": "test-proverb-1",
     "original_text": "Ẹ̀dà ọ̀rọ̀ ìdánwò 1: ẹ́ ọ̀ ṣ ị ụ ṅ.",
     "translation": "Test proverb 1. Placeholder words, not a real proverb.",
@@ -8,13 +8,13 @@
     "story_text": "A placeholder for the short story behind the proverb. Not real content.",
     "people_group": "Test people 1",
     "audio_key": null,
-    "published_at": "2026-12-31T04:06:37.090Z",
+    "published_at": "2026-12-31T05:09:01.955Z",
     "language_code": "yo",
     "language_name": "Yoruba",
     "sources": []
   },
   {
-    "id": "ec931034-f553-4b4e-a0f4-652001648fb5",
+    "id": "af0e4642-9b85-427e-9711-2f3344b6d5c9",
     "slug": "test-proverb-2",
     "original_text": "Ẹ̀dà ọ̀rọ̀ ìdánwò 2: ẹ́ ọ̀ ṣ ị ụ ṅ.",
     "translation": "Test proverb 2. Placeholder words, not a real proverb.",
@@ -22,13 +22,13 @@
     "story_text": "A placeholder for the short story behind the proverb. Not real content.",
     "people_group": "Test people 2",
     "audio_key": null,
-    "published_at": "2026-12-31T04:06:37.091Z",
+    "published_at": "2026-12-31T05:09:01.956Z",
     "language_code": "ig",
     "language_name": "Igbo",
     "sources": []
   },
   {
-    "id": "c309f6d1-b931-4d77-a87a-0e1b61a853fb",
+    "id": "fda5417a-9166-48f9-ad5f-d4b705b37d4e",
     "slug": "test-proverb-3",
     "original_text": "Ẹ̀dà ọ̀rọ̀ ìdánwò 3: ẹ́ ọ̀ ṣ ị ụ ṅ.",
     "translation": "Test proverb 3. Placeholder words, not a real proverb.",
@@ -36,7 +36,7 @@
     "story_text": "A placeholder for the short story behind the proverb. Not real content.",
     "people_group": "Test people 3",
     "audio_key": null,
-    "published_at": "2026-12-31T04:06:37.092Z",
+    "published_at": "2026-12-31T05:09:01.957Z",
     "language_code": "sw",
     "language_name": "Swahili",
     "sources": []

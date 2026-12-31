@@ -1,10 +1,12 @@
 import { useCallback } from 'react';
 import { useDeviceValue } from './store';
 
-// What this reader has read, saved and chosen. All of it stays on the device until
-// accounts exist (Phase 5), because the app creates no identifier before the age screen.
+// What this reader has read, saved and chosen, kept on the device. For a reader who
+// has signed in, `account/sync.ts` also copies it to their account.
 
 export type ReadingMark = {
+  /** The story's id on the server, so the mark can follow the reader to another phone. */
+  id?: string;
   title: string;
   collectionSlug: string | null;
   /** 0 to 1: how far down the story the reader got. */
@@ -20,7 +22,7 @@ export function useReadingMarks(): [Record<string, ReadingMark>, (slug: string, 
   return [marks, set];
 }
 
-export type SavedStory = { slug: string; title: string; collectionTitle: string | null; at: number };
+export type SavedStory = { id?: string; slug: string; title: string; collectionTitle: string | null; at: number };
 
 export function useSavedStories(): { saved: SavedStory[]; isSaved: (slug: string) => boolean; toggle: (story: Omit<SavedStory, 'at'>) => void } {
   const [saved, setSaved] = useDeviceValue<SavedStory[]>('saved:stories', []);
@@ -33,7 +35,7 @@ export function useSavedStories(): { saved: SavedStory[]; isSaved: (slug: string
   return { saved, isSaved, toggle };
 }
 
-export type SavedQuote = { storySlug: string; storyTitle: string; blockId: string; text: string; at: number };
+export type SavedQuote = { storyId?: string; storySlug: string; storyTitle: string; blockId: string; text: string; at: number };
 
 export function useSavedQuotes(): {
   quotes: SavedQuote[];

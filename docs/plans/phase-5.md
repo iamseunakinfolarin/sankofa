@@ -1,6 +1,6 @@
 # Phase 5 plan: Explore, accounts, progress, age screen
 
-Status: waiting for approval. No application code is written until this is approved.
+Status: approved 31 December 2026 with all six recommendations, and built. Section 9 lists what changed during the build.
 
 From the brief: "Browse by pillar, country, era and person; age screen and kid-safe mode; optional sign-in for 13 and over; saves and progress that follow the user."
 Done when: "Progress and saves survive a restart and appear on a second phone; an under-13 session creates no account and sends no tracking."
@@ -113,3 +113,15 @@ Each has my recommendation first.
 - **One Supabase setting.** In the dashboard for Sankofa's project: Authentication, Email Templates, "Magic Link". Change the body so it shows the code (`{{ .Token }}`) instead of a link. I will give the exact text when the build reaches it. Supabase's built-in email sender allows only a few messages an hour, which is enough for testing; a proper sender is a Phase 7 item.
 - **The legal check**, when you can start it. The brief wants it before Phase 6. The questions for it so far: the age screen wording, the grown-up check, sharing in kid-safe mode, the minimum account age by country, and whether a hidden session is allowed for 13 and over.
 - **Still open:** the R2 bucket, sample content, and two phones with Expo Go.
+
+## 9. What changed during the build
+
+- **The age rule is stricter than "13 this year".** A year of birth cannot say whether this year's birthday has passed. A reader who might still be 12 is treated as under 13. Some 13-year-olds will therefore get kid-safe mode until the next January. The grown-up check in Profile is the way out.
+- **No change to `daily_opens` was needed.** Recording the same day from two phones already worked.
+- **No extra placeholder tags were needed.** The placeholder content already had two countries, an era and a person.
+- **Days opened are now kept as a list of dates**, not three numbers, so they can be joined across phones.
+- **Finished Shorts** are recorded and follow the reader. They show as a tick in Explore's lists only.
+- **Saved Shorts and liked Shorts follow the reader**, but Profile still does not list saved Shorts. That was true before this phase.
+- **The two-phone check ran against a local copy of the database**, not the real one. The real project has no content to save, and sign-in there needs the email step. The local copy runs the same migrations and the same access rules, with test readers signed in directly.
+- **Sign-in by email code has not run end to end.** The app's side is built and it does ask the server for a code. Receiving the code and signing in with it needs the Supabase email template change and a real inbox.
+- **Supabase's security check now shows one warning**, on the delete-account function. It is the expected shape for that function: it must be allowed to remove the caller's own user.

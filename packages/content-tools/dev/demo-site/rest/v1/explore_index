@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "country",
+    "slug": "ML",
+    "name": "Mali",
+    "sort_order": 0,
+    "item_count": 2
+  },
+  {
+    "kind": "country",
+    "slug": "NG",
+    "name": "Nigeria",
+    "sort_order": 0,
+    "item_count": 5
+  },
+  {
+    "kind": "era",
+    "slug": "medieval",
+    "name": "Medieval",
+    "sort_order": 500,
+    "item_count": 6
+  },
+  {
+    "kind": "person",
+    "slug": "test-person",
+    "name": "Test Person",
+    "sort_order": 0,
+    "item_count": 1
+  },
+  {
+    "kind": "pillar",
+    "slug": "african-history",
+    "name": "African history",
+    "sort_order": 2,
+    "item_count": 10
+  },
+  {
+    "kind": "pillar",
+    "slug": "nigerian-political-history",
+    "name": "Nigerian political history",
+    "sort_order": 1,
+    "item_count": 1
+  }
+]

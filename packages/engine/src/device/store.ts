@@ -9,6 +9,7 @@ const cache = new Map<string, unknown>();
 const listeners = new Set<() => void>();
 let loaded = false;
 let ready: Promise<void> | null = null;
+let settled = false;
 
 function notify() {
   listeners.forEach((listener) => listener());
@@ -22,10 +23,11 @@ async function load() {
     for (const [key, value] of await AsyncStorage.multiGet(keys)) {
       if (value != null && !cache.has(key)) cache.set(key, JSON.parse(value));
     }
-    notify();
   } catch {
     // Storage is a convenience. If it fails, the app still works with defaults.
   }
+  settled = true;
+  notify();
 }
 
 function subscribe(listener: () => void) {
@@ -63,6 +65,19 @@ export function useDeviceMark(kind: 'like' | 'save', itemType: string, itemId: s
     [ids, itemId, on, setIds],
   );
   return [on, toggle];
+}
+
+/** True once saved values have been read from the phone. */
+export function useDeviceLoaded(): boolean {
+  return useSyncExternalStore(subscribe, () => settled, () => false);
+}
+
+/** Calls back after any saved value changes. Returns a function that stops it. */
+export function onDeviceChange(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /** Resolves once saved values have been read, so a write made at launch cannot replace them with defaults. */

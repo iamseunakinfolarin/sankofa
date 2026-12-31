@@ -117,7 +117,7 @@ export function PhraseScreen() {
               </View>
             ) : null}
             <ItemActions
-              item={{ type: 'phrase', slug: phrase.slug, text: phrase.original_text, detail: phrase.literal_translation }}
+              item={{ type: 'phrase', id: phrase.id, slug: phrase.slug, text: phrase.original_text, detail: phrase.literal_translation }}
               shareMessage={`${phrase.original_text} (${phrase.language_name})\n${phrase.literal_translation}`}
             />
           </ScrollView>

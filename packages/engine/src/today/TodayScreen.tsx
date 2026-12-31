@@ -147,7 +147,7 @@ function CardBody({ kind, cards }: { kind: Kind; cards: TodayCards }) {
         {proverb.meaning ? <Part heading="What it means" text={proverb.meaning} /> : null}
         {proverb.story_text ? <Part heading="The story behind it" text={proverb.story_text} /> : null}
         <ItemActions
-          item={{ type: 'proverb', slug: proverb.slug, text: proverb.original_text, detail: proverb.translation }}
+          item={{ type: 'proverb', id: proverb.id, slug: proverb.slug, text: proverb.original_text, detail: proverb.translation }}
           shareMessage={`${proverb.original_text}\n${proverb.translation}\n(${proverb.language_name} proverb, ${proverb.people_group})`}
         />
       </>
@@ -200,7 +200,7 @@ function CardBody({ kind, cards }: { kind: Kind; cards: TodayCards }) {
           Read the story: {fact.story_title}
         </Text>
       ) : null}
-      <ItemActions item={{ type: 'fact', slug: fact.slug, text: fact.text, detail: null }} shareMessage={`Did you know? ${fact.text}`} />
+      <ItemActions item={{ type: 'fact', id: fact.id, slug: fact.slug, text: fact.text, detail: null }} shareMessage={`Did you know? ${fact.text}`} />
     </>
   );
 }
@@ -260,7 +260,7 @@ function OnePhrase({ phrase, audio, testID }: { phrase: Phrase; audio: ReturnTyp
       <Part heading="Word for word" text={phrase.literal_translation} />
       {phrase.usage_note ? <Part heading="When to say it" text={phrase.usage_note} /> : null}
       <ItemActions
-        item={{ type: 'phrase', slug: phrase.slug, text: phrase.original_text, detail: phrase.literal_translation }}
+        item={{ type: 'phrase', id: phrase.id, slug: phrase.slug, text: phrase.original_text, detail: phrase.literal_translation }}
         shareMessage={`${phrase.original_text} (${phrase.language_name})\n${phrase.literal_translation}`}
       />
     </View>

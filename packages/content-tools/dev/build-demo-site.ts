@@ -48,6 +48,11 @@ async function main() {
       await writeFile(join(out, 'rest/v1', view), JSON.stringify(rows, null, 2) + '\n');
       counts.push(`${view} ${rows.length}`);
     }
+    for (const [view, order] of [['explore_index', 'kind, slug'], ['explore_items', 'tag_kind, tag_slug, item_type, item_slug']]) {
+      const { rows } = await client.query(`select * from ${view} order by ${order}`);
+      await writeFile(join(out, 'rest/v1', view!), JSON.stringify(rows, null, 2) + '\n');
+      counts.push(`${view} ${rows.length}`);
+    }
     await client.query('rollback');
     client.release();
 

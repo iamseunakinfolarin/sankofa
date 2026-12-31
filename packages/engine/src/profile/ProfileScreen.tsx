@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { useApp } from '../config/app';
 import { useSavedQuotes, useSavedStories } from '../device/reading';
 import { useSavedItems, type SavedItem } from '../device/saved';
+import { AccountSettings } from './AccountSettings';
 import { DailySettings } from './DailySettings';
 
 const KINDS: { type: SavedItem['type']; title: string; href: (slug: string) => string }[] = [
@@ -28,7 +29,7 @@ export function ProfileScreen() {
       </Text>
       {empty ? (
         <Text style={[styles.body, { color: light.textMuted, fontFamily: fonts.ui }]}>
-          Stories, quotes, proverbs, phrases and facts you save appear here. They are kept on this device.
+          Stories, quotes, proverbs, phrases and facts you save appear here. They are kept on this device, and in your account if you sign in.
         </Text>
       ) : null}
 
@@ -97,9 +98,10 @@ export function ProfileScreen() {
       })}
 
       <DailySettings />
+      <AccountSettings />
 
       <Text style={[styles.body, styles.later, { color: light.textMuted, fontFamily: fonts.ui }]}>
-        Your subscription, privacy and terms will live here.
+        Your subscription will live here.
       </Text>
     </ScrollView>
   );
