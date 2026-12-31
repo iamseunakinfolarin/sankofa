@@ -5,7 +5,7 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-export type FixtureOptions = { seconds?: number; fastStart?: boolean; /** Also write people and a collection of five stories. */ stories?: boolean };
+export type FixtureOptions = { seconds?: number; fastStart?: boolean; /** Also write people and a collection of five stories. */ stories?: boolean; /** Also write languages, proverbs, phrases, facts and a featured person. Needs stories. */ daily?: boolean };
 
 const COLORS = ['0x27306B', '0xB5482A', '0x3D5A3A'];
 const REVIEW = { reviewed_by: 'Test Fixture', reviewed_at: '2026-12-28' };
@@ -20,7 +20,7 @@ const FILLER = [
 ];
 
 /** A collection of five placeholder stories. Test text only: never real content. */
-export async function makeFixtureCollection(root: string): Promise<void> {
+export async function makeFixtureCollection(root: string, opts: { proverb?: boolean } = {}): Promise<void> {
   const dir = join(root, 'collections', 'test-collection');
   await mkdir(dir, { recursive: true });
   await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=0x27306B:s=1200x800', '-frames:v', '1', join(dir, 'cover.jpg')]);
@@ -50,6 +50,7 @@ export async function makeFixtureCollection(root: string): Promise<void> {
       `  countries: [${n % 2 ? 'NG' : 'ML'}]`,
       '  eras: [medieval]',
       `  people: [${n === 1 ? 'test-person' : ''}]`,
+      ...(n === 1 && opts.proverb ? ['  proverbs: [test-proverb-1]'] : []),
       ...(n === 1
         ? ['images:', '  - file: figure.jpg', '    alt: A plain ochre rectangle', '    caption: A test image, not a photograph.', '    kind: illustration']
         : []),
@@ -79,6 +80,78 @@ export async function makeFixtureCollection(root: string): Promise<void> {
   }
 }
 
+const TEST_LANGUAGES = [
+  { code: 'yo', name: 'Yoruba' },
+  { code: 'ig', name: 'Igbo' },
+  { code: 'sw', name: 'Swahili' },
+];
+
+/**
+ * Placeholder proverbs, phrases and facts. Test material only: the "recordings" are plain tones,
+ * never speech, because phrases are voiced by native speakers and never by a synthesized voice.
+ */
+export async function makeFixtureDaily(root: string): Promise<void> {
+  await writeFile(join(root, 'languages.json'), JSON.stringify(TEST_LANGUAGES));
+  for (const folder of ['proverbs', 'phrases', 'people']) await mkdir(join(root, folder), { recursive: true });
+  await run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=0xB5482A:s=800x1000', '-frames:v', '1', join(root, 'people', 'test-person.jpg')]);
+  for (let n = 1; n <= 3; n++) {
+    const language = TEST_LANGUAGES[n - 1]!;
+    await writeFile(
+      join(root, 'proverbs', `test-proverb-${n}.json`),
+      JSON.stringify(
+        {
+          slug: `test-proverb-${n}`,
+          language: language.code,
+          original_text: `Ẹ̀dà ọ̀rọ̀ ìdánwò ${n}: ẹ́ ọ̀ ṣ ị ụ ṅ.`,
+          translation: `Test proverb ${n}. Placeholder words, not a real proverb.`,
+          meaning: 'A placeholder for what the proverb means.',
+          story: 'A placeholder for the short story behind the proverb. Not real content.',
+          people_group: `Test people ${n}`,
+          review: REVIEW,
+        },
+        null,
+        2,
+      ),
+    );
+    await run('ffmpeg', [
+      '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', `sine=frequency=${330 * n}:duration=1.5`,
+      '-c:a', 'aac', '-ac', '1', '-movflags', '+faststart', join(root, 'phrases', `test-phrase-${n}.m4a`),
+    ]);
+    await writeFile(
+      join(root, 'phrases', `test-phrase-${n}.json`),
+      JSON.stringify(
+        {
+          slug: `test-phrase-${n}`,
+          language: language.code,
+          original_text: `Gbólóhùn ìdánwò ${n}`,
+          literal_translation: `Test phrase ${n}. Placeholder words.`,
+          usage_note: 'A placeholder for when you would say this.',
+          audio: `test-phrase-${n}.m4a`,
+          speaker_credit: 'A test tone, not a voice',
+          review: REVIEW,
+        },
+        null,
+        2,
+      ),
+    );
+  }
+  await writeFile(
+    join(root, 'facts.json'),
+    JSON.stringify(
+      [1, 2, 3].map((n) => ({
+        slug: `test-fact-${n}`,
+        pillar: 'african-history',
+        text: `Test fact ${n}. A placeholder sentence, not a real fact.`,
+        ...(n === 1 ? { story: 'test-story-1' } : {}),
+        sources: [{ title: `Test source for fact ${n} (not a real citation)`, author: 'Test Fixture', year: 2026 }],
+        review: REVIEW,
+      })),
+      null,
+      2,
+    ),
+  );
+}
+
 /**
  * Writes a content folder with three placeholder Shorts made by ffmpeg.
  * These are test files, not content: plain colour cards with a tone.
@@ -101,12 +174,24 @@ export async function makeFixtureContent(root: string, opts: FixtureOptions = {}
     await writeFile(
       join(root, 'people.json'),
       JSON.stringify([
-        { slug: 'test-person', name: 'Test Person', born: '1900', died: '1980', is_living: false, country: 'NG', review: REVIEW },
+        {
+          slug: 'test-person', name: 'Test Person', born: '1900', died: '1980', is_living: false, country: 'NG', review: REVIEW,
+          ...(opts.daily
+            ? {
+                featured: true,
+                summary: 'A placeholder person. Not a real profile.',
+                profile: 'This is a placeholder profile for testing the page. It is not about a real person.\n\nA second paragraph, so the page has some length.',
+                portrait: { file: 'test-person.jpg', credit: 'Illustration: a plain colour card made for testing' },
+                sources: [{ title: 'Test source for a person (not a real citation)', author: 'Test Fixture', year: 2026 }],
+              }
+            : {}),
+        },
         { slug: 'test-living-person', name: 'Test Living Person', born: '1960', is_living: true, country: 'NG', review: REVIEW },
       ]),
     );
-    await makeFixtureCollection(root);
+    await makeFixtureCollection(root, { proverb: opts.daily });
   }
+  if (opts.daily) await makeFixtureDaily(root);
 
   for (let n = 1; n <= 3; n++) {
     const slug = `test-short-${n}`;
