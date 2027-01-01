@@ -2,6 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ArchiveLock } from '../subscription/Locked';
 import { useApp } from '../config/app';
 import { mediaUrl } from '../data/client';
 import { lifeDates, usePeople, usePerson } from '../data/daily';
@@ -59,6 +60,7 @@ export function PeopleScreen() {
               );
             })}
           </View>
+          <ArchiveLock todays="Today's Great African" rest="The full library of Great Africans" />
         </ScrollView>
       )}
     </LoadedScreen>
@@ -80,6 +82,7 @@ export function PersonScreen() {
       state={state}
       reload={reload}
       isEmpty={(person) => person === null}
+      paid
       emptyTitle="Profile not found"
       emptyBody="It may have been removed."
     >

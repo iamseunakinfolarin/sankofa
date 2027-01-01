@@ -5,6 +5,7 @@ import { useApp } from '../config/app';
 import { useSavedQuotes, useSavedStories } from '../device/reading';
 import { useSavedItems, type SavedItem } from '../device/saved';
 import { AccountSettings } from './AccountSettings';
+import { SubscriptionSettings } from './SubscriptionSettings';
 import { DailySettings } from './DailySettings';
 
 const KINDS: { type: SavedItem['type']; title: string; href: (slug: string) => string }[] = [
@@ -98,6 +99,7 @@ export function ProfileScreen() {
       })}
 
       <DailySettings />
+      <SubscriptionSettings />
       <AccountSettings />
 
       <Text style={[styles.body, styles.later, { color: light.textMuted, fontFamily: fonts.ui }]}>

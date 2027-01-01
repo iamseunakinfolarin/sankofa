@@ -124,7 +124,7 @@ function CardBody({ kind, cards }: { kind: Kind; cards: TodayCards }) {
             <Text style={[styles.meta, muted]}>{short!.pillar_name}</Text>
           </View>
         </View>
-        <Go label="Watch" icon="play" onPress={() => router.push(`/short/${short!.slug}`)} testID="today-story-go" />
+        <Go label="Watch" icon="play" onPress={() => router.push(`/short/${short!.slug}?today=1`)} testID="today-story-go" />
       </>
     );
   }

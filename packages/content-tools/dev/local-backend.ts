@@ -44,6 +44,12 @@ async function main() {
     for (const slug of report.proverbs) await setPublished(db, `proverb:${slug}`, true);
     for (const slug of report.phrases) await setPublished(db, `phrase:${slug}`, true);
     for (const slug of report.facts.filter((f) => f !== 'test-fact-draft')) await setPublished(db, `fact:${slug}`, true);
+    // Two more Shorts, copies of the first, so the free daily limit can be reached.
+    await pool.query('set session_replication_role = replica');
+    await pool.query(`insert into public.shorts (slug, story_id, pillar_id, title, description, is_dramatized, duration_ms, video_key, poster_key, captions_key, sort_order, reviewed_by, reviewed_at, is_published, published_at)
+      select 'test-short-' || n, null, pillar_id, 'Test Short ' || n, description, is_dramatized, duration_ms, video_key, poster_key, captions_key, 10 + n, reviewed_by, reviewed_at, true, now()
+      from public.shorts, generate_series(4, 5) n where slug = 'test-short-1'`);
+    await pool.query('set session_replication_role = origin');
     for (const id of TEST_READERS) {
       await pool.query('insert into auth.users (id) values ($1)', [id]);
       await pool.query("insert into public.profiles (user_id, age_band) values ($1, '13_plus')", [id]);

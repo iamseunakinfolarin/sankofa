@@ -10,6 +10,8 @@ import { useApp } from '../config/app';
 import { mediaUrl } from '../data/client';
 import type { ShortItem } from '../data/shorts';
 import { useLinksOut } from '../device/age';
+import { useShortGate } from '../subscription/access';
+import { LockedCard } from '../subscription/Locked';
 import { getDeviceValue, setDeviceValue, useDeviceMark } from '../device/store';
 import { activeCue } from './captions';
 import { useCaptions } from './useCaptions';
@@ -34,6 +36,8 @@ type Props = {
   bottomInset: number;
   /** Offer "Read the full story". Off when the Short was opened from that story. */
   showStoryLink?: boolean;
+  /** This Short is on today's card, so it is never counted against the daily limit. */
+  freeToday?: boolean;
 };
 
 export function ShortPage(props: Props) {
@@ -63,6 +67,7 @@ function ShortPlayer({
   onToggleCaptions,
   bottomInset,
   showStoryLink = true,
+  freeToday = false,
 }: Props & { videoUrl: string }) {
   const router = useRouter();
   const app = useApp();
@@ -93,7 +98,29 @@ function ShortPlayer({
     player.muted = muted;
   }, [player, muted]);
 
-  const shouldPlay = active && !pausedByUser && !ended && !infoOpen;
+  // Free readers get a few Shorts a day. The question is asked when this Short comes
+  // to the front, and it does not play until the answer is yes.
+  const askGate = useShortGate();
+  const [gate, setGate] = useState<'unknown' | 'open' | 'closed'>('unknown');
+  const [limit, setLimit] = useState(0);
+  useEffect(() => {
+    if (!current) {
+      setGate('unknown');
+      return;
+    }
+    if (!active) return;
+    let cancelled = false;
+    void askGate(short.id, freeToday).then((answer) => {
+      if (cancelled) return;
+      setLimit(answer.limit);
+      setGate(answer.allowed ? 'open' : 'closed');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [askGate, short.id, freeToday, current, active]);
+
+  const shouldPlay = active && gate === 'open' && !pausedByUser && !ended && !infoOpen;
   useEffect(() => {
     if (shouldPlay) player.play();
     else player.pause();
@@ -173,6 +200,17 @@ function ShortPlayer({
           </View>
         ) : null}
       </Pressable>
+
+      {gate === 'closed' ? (
+        <View style={[StyleSheet.absoluteFill, styles.gate]} testID="short-locked">
+          <LockedCard
+            dark
+            title={`You have watched today's ${limit} free Shorts`}
+            body="More tomorrow. A subscription has no daily limit."
+            testID="short-lock"
+          />
+        </View>
+      ) : null}
 
       <LinearGradient colors={['rgba(14,11,9,0)', 'rgba(14,11,9,0.85)']} style={styles.scrim} pointerEvents="none" />
 
@@ -292,6 +330,7 @@ function ActionButton({
 const FILL = { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 } as const;
 
 const styles = StyleSheet.create({
+  gate: { backgroundColor: 'rgba(14,11,9,0.88)', justifyContent: 'center', padding: 24, zIndex: 5 },
   page: { width: '100%', overflow: 'hidden' },
   hidden: { opacity: 0 },
   center: { ...FILL, alignItems: 'center', justifyContent: 'center' },

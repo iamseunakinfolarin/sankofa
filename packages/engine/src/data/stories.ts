@@ -27,6 +27,8 @@ export type StoryListing = {
   pillar_name: string;
   collection_slug: string | null;
   collection_title: string | null;
+  /** This reader may not read the text yet. Missing in listings that do not say. */
+  is_locked?: boolean;
 };
 
 export type StoryBlock =
@@ -47,7 +49,7 @@ export type StoryBlock =
 export type StoryTag = { type: 'country' | 'era' | 'person'; slug: string; name: string };
 
 export type StoryPage = StoryListing & {
-  /** Null when this reader may not see the text. */
+  /** When the story is locked, only its opening. */
   blocks: StoryBlock[] | null;
   tags: StoryTag[];
   sources: SourceCitation[];
@@ -72,7 +74,7 @@ export function useCollections() {
 /** The stories of one collection, in reading order. */
 export function useCollectionStories(collectionSlug: string | null) {
   return useCached(collectionSlug ? `collection:${collectionSlug}` : null, (client) =>
-    rows<StoryListing>(client.from('stories_list').select('*').eq('collection_slug', collectionSlug!).order('sort_order')),
+    rows<StoryListing>(client.from('stories_catalog').select('*').eq('collection_slug', collectionSlug!).order('sort_order')),
   );
 }
 

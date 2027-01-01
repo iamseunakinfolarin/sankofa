@@ -53,7 +53,16 @@ export const app = defineApp({
     shareBaseUrl: process.env.EXPO_PUBLIC_SHARE_BASE_URL,
   },
   minimumAccountAge: 13,
+  // Subject to the legal check of the under-13 approach. Never used in kid-safe mode.
+  hiddenSession: true,
+  purchases: {
+    iosApiKey: process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY,
+    androidApiKey: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY,
+  },
+  // The privacy policy and terms are written in Phase 7.
+  legal: {},
   limits: { freeShortsPerDay: 3 },
   prices: { monthlyUsd: 4.99, annualUsd: 39.99, annualTrialDays: 7 },
-  productIds: null,
+  // The ids the products are created with in App Store Connect and Google Play.
+  productIds: { monthly: 'sankofa_monthly', annual: 'sankofa_annual' },
 });

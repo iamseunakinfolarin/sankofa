@@ -18,3 +18,4 @@ export { ProverbScreen, ProverbsScreen } from './daily/ProverbScreens';
 export { PhraseScreen, PhrasesScreen } from './daily/PhraseScreens';
 export { PeopleScreen, PersonScreen } from './daily/PeopleScreens';
 export { FactsScreen } from './daily/FactsScreen';
+export { PaywallScreen } from './subscription/PaywallScreen';

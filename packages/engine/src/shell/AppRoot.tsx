@@ -48,6 +48,7 @@ export function AppRoot({ app }: { app: AppConfig }) {
             <Stack.Screen name="facts" />
             <Stack.Screen name="browse/[kind]/[slug]" />
             <Stack.Screen name="sign-in" />
+            <Stack.Screen name="paywall" />
           </Stack>
         </AccountProvider>
       )}

@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useAccount } from '../account/Account';
 import { useApp } from '../config/app';
+import { LockedCard } from '../subscription/Locked';
 import type { Cached } from '../data/cache';
 import { useSavedItems, type SavedItem } from '../device/saved';
 import { Notice, OfflineBanner } from '../shared/Notice';
@@ -22,6 +24,7 @@ export function LoadedScreen<T>({
   isEmpty,
   emptyTitle,
   emptyBody,
+  paid,
   children,
 }: {
   title: string;
@@ -33,9 +36,12 @@ export function LoadedScreen<T>({
   isEmpty: (data: T) => boolean;
   emptyTitle: string;
   emptyBody: string;
+  /** The item may be missing because it is paid: a free reader is shown the lock, not "not found". */
+  paid?: boolean;
   children: (data: T) => ReactNode;
 }) {
   const { light } = useApp().theme;
+  const subscribed = useAccount().access.subscribed;
   const ready = state.status === 'ready' && !isEmpty(state.data) ? state.data : null;
   return (
     <View style={{ flex: 1, backgroundColor: light.background }}>
@@ -47,6 +53,10 @@ export function LoadedScreen<T>({
         <Notice title="Not connected yet" body="This build has no content server settings." />
       ) : state.status === 'error' ? (
         <Notice title="Not saved on this device yet" body={`${what} needs a connection the first time you open it.`} onRetry={reload} />
+      ) : ready === null && paid && !subscribed ? (
+        <View style={{ padding: 20 }}>
+          <LockedCard title={`${what} comes with a subscription`} body="Today's picks are free, and change every day." testID="item-locked" />
+        </View>
       ) : ready === null ? (
         <Notice title={emptyTitle} body={emptyBody} />
       ) : (

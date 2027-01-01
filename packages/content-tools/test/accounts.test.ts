@@ -62,7 +62,9 @@ describe('accounts and Explore', { skip: adminUrl ? false : 'TEST_DATABASE_URL i
     await setPublished(t.db, 'person:test-person', true);
 
     const index = (await as(null, 'select kind, slug, item_count from explore_index order by kind, slug')).rows;
-    const kinds = Object.groupBy(index, (r: { kind: string }) => r.kind);
+    type IndexRow = { kind: string; slug: string; item_count: number };
+    const kinds: Record<string, IndexRow[]> = {};
+    for (const row of index as IndexRow[]) (kinds[row.kind] ??= []).push(row);
     assert.deepEqual(kinds.country!.map((r) => r.slug), ['ML', 'NG']);
     assert.deepEqual(kinds.era!.map((r) => r.slug), ['medieval']);
     assert.deepEqual(kinds.person!.map((r) => r.slug), ['test-person']);

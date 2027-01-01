@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { useApp } from '../config/app';
+import { ReaderProvider, useApp } from '../config/app';
+import { identifyBuyer } from '../subscription/purchases';
 import { useAgeBand } from '../device/age';
 import { localDay } from '../device/day';
 import { onDeviceChange, setDeviceValue } from '../device/store';
@@ -15,7 +16,14 @@ import { clearAccountFromDevice, syncOnce } from './sync';
 export type Account = {
   /** False in kid-safe mode, in the static demo, and when no content server is configured. */
   available: boolean;
+  /** The signed-in reader's email. Null when not signed in, including a reader with only a hidden session. */
   email: string | null;
+  /** The reader's client and id when there is any session, hidden or signed in. */
+  session: { client: SupabaseClient; userId: string } | null;
+  /** What the server last said about this reader's access. For display; the server decides. */
+  access: { subscribed: boolean; endsAt: string | null };
+  /** Asks the server again. Resolves to whether the reader is subscribed. */
+  refreshAccess: () => Promise<boolean>;
   /** The last attempt to reach the account failed, so changes are waiting on this phone. */
   waiting: boolean;
   /** Emails a six-digit code. Returns a message for the reader when it could not be sent. */
@@ -28,6 +36,9 @@ export type Account = {
 const OFF: Account = {
   available: false,
   email: null,
+  session: null,
+  access: { subscribed: false, endsAt: null },
+  refreshAccess: async () => false,
   waiting: false,
   requestCode: async () => 'Sign-in is not available.',
   verifyCode: async () => 'Sign-in is not available.',
@@ -40,7 +51,8 @@ const AccountContext = createContext<Account>(OFF);
 export const useAccount = () => useContext(AccountContext);
 
 export function AccountProvider({ children }: { children: ReactNode }) {
-  const { supabaseUrl, supabasePublishableKey } = useApp().backend;
+  const app = useApp();
+  const { supabaseUrl, supabasePublishableKey } = app.backend;
   const [band] = useAgeBand();
   // A URL starting with "/" is the static demo, which has no accounts.
   const allowed = band === '13_plus' && Boolean(supabaseUrl && supabasePublishableKey) && !supabaseUrl!.startsWith('/');
@@ -55,13 +67,16 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     [allowed, supabaseUrl, supabasePublishableKey],
   );
 
-  const [user, setUser] = useState<{ id: string; email: string | null } | null>(null);
+  const [user, setUser] = useState<{ id: string; email: string | null; hidden: boolean } | null>(null);
+  // The reader as an account holder. A hidden session is not an account: nothing of theirs is synced.
+  const member = user && !user.hidden ? user : null;
+  const [access, setAccess] = useState<Account['access']>({ subscribed: false, endsAt: null });
   const [waiting, setWaiting] = useState(false);
   const running = useRef(false);
   const again = useRef(false);
 
   const sync = useCallback(async () => {
-    if (!client || !user) return;
+    if (!client || !member) return;
     if (running.current) {
       again.current = true;
       return;
@@ -70,7 +85,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     try {
       do {
         again.current = false;
-        await syncOnce(client, user.id);
+        await syncOnce(client, member.id);
       } while (again.current);
       setWaiting(false);
     } catch {
@@ -79,7 +94,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     } finally {
       running.current = false;
     }
-  }, [client, user]);
+  }, [client, member]);
 
   useEffect(() => {
     if (!client) {
@@ -88,16 +103,55 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     }
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       setUser((current) => {
-        const next = session?.user ? { id: session.user.id, email: session.user.email ?? null } : null;
+        const next = session?.user ? { id: session.user.id, email: session.user.email ?? null, hidden: session.user.is_anonymous === true } : null;
         return current?.id === next?.id && current?.email === next?.email ? current : next;
       });
     });
     return () => data.subscription.unsubscribe();
   }, [client]);
 
+  // The hidden session: a random id with no email, so the server can count free Shorts.
+  // If the server refuses (the setting is off), the app counts on the phone instead.
+  const startHidden = useCallback(async () => {
+    if (!client || !app.hiddenSession) return;
+    const { data } = await client.auth.getSession();
+    if (!data.session) await client.auth.signInAnonymously().catch(() => {});
+  }, [client, app.hiddenSession]);
+  useEffect(() => {
+    void startHidden();
+  }, [startHidden]);
+
+  const userId = user?.id ?? null;
+  const refreshAccess = useCallback(async () => {
+    if (!client || !userId) {
+      setAccess({ subscribed: false, endsAt: null });
+      return false;
+    }
+    const { data, error } = await client.rpc('access_status');
+    if (error || !data) return false;
+    const next = data as { subscribed: boolean; ends_at: string | null };
+    setAccess((current) =>
+      current.subscribed === next.subscribed && current.endsAt === next.ends_at ? current : { subscribed: next.subscribed, endsAt: next.ends_at },
+    );
+    return next.subscribed;
+  }, [client, userId]);
+  useEffect(() => {
+    void refreshAccess();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshAccess();
+    });
+    return () => sub.remove();
+  }, [refreshAccess]);
+
+  // The store knows the buyer by their account id, so a purchase reaches the right reader.
+  const memberId = member?.id ?? null;
+  useEffect(() => {
+    void identifyBuyer(app.purchases, memberId);
+  }, [app.purchases, memberId]);
+
   // Sync at sign-in, when the app comes back to the front, once a minute, and shortly after any change on this phone.
   useEffect(() => {
-    if (!client || !user) return;
+    if (!client || !member) return;
     void sync();
     let timer: ReturnType<typeof setTimeout> | null = null;
     const stop = onDeviceChange(() => {
@@ -115,10 +169,12 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       clearInterval(tick);
       sub.remove();
     };
-  }, [client, user, sync]);
+  }, [client, member, sync]);
 
+  // The static demo has no server to ask, and shows everything.
+  const demo = Boolean(supabaseUrl?.startsWith('/'));
   const value = useMemo<Account>(() => {
-    if (!client) return OFF;
+    if (!client) return demo ? { ...OFF, access: { subscribed: true, endsAt: null } } : OFF;
     const forget = () => {
       clearAccountFromDevice();
       // Today still counts as a day opened on this phone.
@@ -126,7 +182,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     };
     return {
       available: true,
-      email: user ? (user.email ?? '') : null,
+      email: member ? (member.email ?? '') : null,
+      session: userId ? { client, userId } : null,
+      access,
+      refreshAccess,
       waiting,
       requestCode: async (email) => {
         const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
@@ -142,18 +201,26 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       signOut: async () => {
         await client.auth.signOut({ scope: 'local' });
         forget();
+        void startHidden();
       },
       deleteAccount: async () => {
         const { error } = await client.rpc('delete_my_account');
         if (error) return 'The account could not be deleted. Check your connection and try again.';
         await client.auth.signOut({ scope: 'local' }).catch(() => {});
         forget();
+        void startHidden();
         return null;
       },
     };
-  }, [client, user, waiting]);
+  }, [client, demo, member, userId, access, refreshAccess, startHidden, waiting]);
 
-  return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;
+  const reader = useMemo(() => ({ client, version: `${userId ?? ''}:${access.subscribed}` }), [client, userId, access.subscribed]);
+
+  return (
+    <AccountContext.Provider value={value}>
+      <ReaderProvider value={reader}>{children}</ReaderProvider>
+    </AccountContext.Provider>
+  );
 }
 
 function reason(message: string): string {
