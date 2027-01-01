@@ -29,6 +29,9 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: false,
     bundleIdentifier: 'com.primesphere.sankofa',
+    usesAppleSignIn: true,
+    // The app uses only the phone's standard encryption (HTTPS), which is exempt from export paperwork.
+    infoPlist: { ITSAppUsesNonExemptEncryption: false },
     ...(shareHost ? { associatedDomains: [`applinks:${shareHost}`] } : {}),
   },
   android: {
@@ -53,7 +56,17 @@ const config: ExpoConfig = {
     },
   },
   web: { bundler: 'metro', output: 'single', favicon: './assets/favicon.png' },
-  plugins: ['expo-router', 'expo-video', 'expo-font', 'expo-image', 'expo-notifications'],
+  plugins: [
+    'expo-router',
+    'expo-video',
+    'expo-font',
+    'expo-image',
+    'expo-notifications',
+    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 200, resizeMode: 'contain', backgroundColor: '#F7F1E6' }],
+    'expo-apple-authentication',
+    'expo-web-browser',
+    '@sentry/react-native',
+  ],
   experiments: { typedRoutes: false },
 };
 

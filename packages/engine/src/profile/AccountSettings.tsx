@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAccount } from '../account/Account';
 import { useApp } from '../config/app';
-import { useAgeBand } from '../device/age';
+import { useAgeBand, useLinksOut } from '../device/age';
 
 /** Profile's account part: sign-in for readers aged 13 and over, and the age answer. */
 export function AccountSettings() {
-  const { light, fonts } = useApp().theme;
+  const app = useApp();
+  const linksOut = useLinksOut();
+  const { light, fonts } = app.theme;
   const router = useRouter();
   const account = useAccount();
   const [band, setBand] = useAgeBand();
@@ -138,11 +140,30 @@ export function AccountSettings() {
         )}
       </View>
 
-      <Text style={kicker}>ABOUT</Text>
-      <View style={box}>
-        <Text style={muted}>Privacy policy: coming before launch.</Text>
-        <Text style={muted}>Terms: coming before launch.</Text>
-      </View>
+      {app.legal.privacyUrl || app.legal.termsUrl ? (
+        <>
+          <Text style={kicker}>ABOUT</Text>
+          <View style={box} testID="profile-legal">
+            {(
+              [
+                ['Privacy policy', app.legal.privacyUrl],
+                ['Terms', app.legal.termsUrl],
+              ] as const
+            ).map(([label, url]) =>
+              !url ? null : linksOut ? (
+                <Text key={label} style={link} accessibilityRole="link" onPress={() => void Linking.openURL(url)}>
+                  {label}
+                </Text>
+              ) : (
+                // Kid-safe mode has no links out of the app: the address is shown for a grown-up to read.
+                <Text key={label} style={muted}>
+                  {label}: {url.replace(/^https?:\/\//, '')}
+                </Text>
+              ),
+            )}
+          </View>
+        </>
+      ) : null}
     </View>
   );
 }

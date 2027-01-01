@@ -187,7 +187,7 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
           </>
         }
       />
-      <View style={[styles.rail, { backgroundColor: light.border }]} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
+      <View style={[styles.rail, { backgroundColor: light.border }]} accessibilityRole="progressbar" accessibilityLabel="How far through the story you are" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
         <View style={[styles.railFill, { backgroundColor: light.emphasis, width: `${progress * 100}%` }]} testID="progress-rail" />
       </View>
       {offline ? <OfflineBanner /> : null}
@@ -250,7 +250,7 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
             accessibilityLabel={offline ? `Watch the Short: ${story.short.title}. Needs a connection.` : `Watch the Short: ${story.short.title}`}
             testID="linked-short"
           >
-            <Image source={mediaUrl(app.backend.mediaBaseUrl, story.short.poster_key)} style={styles.shortPoster} contentFit="cover" accessible={false} />
+            <Image source={mediaUrl(app.backend.mediaBaseUrl, story.short.poster_key)} style={styles.shortPoster} contentFit="cover" accessible={false} accessibilityLabel="" />
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[styles.kicker, { color: app.theme.dark.accent, fontFamily: fonts.uiBold }]}>WATCH THE SHORT</Text>
               <Text numberOfLines={2} style={[styles.shortTitle, { color: app.theme.dark.text, fontFamily: fonts.display }]}>

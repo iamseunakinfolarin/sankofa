@@ -59,8 +59,12 @@ export const app = defineApp({
     iosApiKey: process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY,
     androidApiKey: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY,
   },
-  // The privacy policy and terms are written in Phase 7.
+  // Set when the privacy policy and terms are published on the share site.
   legal: {},
+  // For readers aged 13 and over only. Nothing is reported in kid-safe mode.
+  crashReports: { dsn: process.env.EXPO_PUBLIC_SENTRY_DSN },
+  // Switched on when the Apple and Google providers are set up in Supabase.
+  signIn: { apple: false, google: false },
   limits: { freeShortsPerDay: 3 },
   prices: { monthlyUsd: 4.99, annualUsd: 39.99, annualTrialDays: 7 },
   // The ids the products are created with in App Store Connect and Google Play.

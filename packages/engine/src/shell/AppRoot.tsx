@@ -4,6 +4,7 @@ import { Stack } from "expo-router/stack";
 import { StatusBar } from "expo-status-bar";
 import { AccountProvider } from "../account/Account";
 import { GrowthTracker } from "../growth/Growth";
+import { CrashReports } from "../crash/CrashReports";
 import { AgeScreen } from "../account/AgeScreen";
 import { AppProvider, type AppConfig } from "../config/app";
 import { useAgeBand } from "../device/age";
@@ -25,6 +26,7 @@ export function AppRoot({ app }: { app: AppConfig }) {
       ) : (
         <AccountProvider>
           <GrowthTracker />
+          <CrashReports />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen

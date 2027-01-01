@@ -44,7 +44,7 @@ docs/                    plans/, content-format.md
 
 Exact names; do not rename or add variants. One `.env.local` at the repo root (gitignored); `.env.example` lists the names. Never ask for a key in chat.
 
-App (public, shipped in the app): `EXPO_PUBLIC_APP_NAME`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MEDIA_BASE_URL`, `EXPO_PUBLIC_SHARE_BASE_URL`, `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY`.
+App (public, shipped in the app): `EXPO_PUBLIC_APP_NAME`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `EXPO_PUBLIC_MEDIA_BASE_URL`, `EXPO_PUBLIC_SHARE_BASE_URL`, `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY`, `EXPO_PUBLIC_SENTRY_DSN` (added in Phase 7 with the owner's approval; the only addition to the brief's list).
 
 Scripts and functions only (secret): `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `REVENUECAT_WEBHOOK_SECRET`.
 
@@ -60,6 +60,8 @@ pnpm test                                    # set TEST_DATABASE_URL to include 
 npm run content:ingest -- apps/sankofa/content
 npm run content:publish -- <slug> [more]     # or <type>:<slug>; add --undo to unpublish
 npm run content:check
+npm run launch:check                         # yes or no: is three months of real content loaded?
+npm run growth:report                        # the funnel by source and by week
 pnpm db:migrate                              # supabase db push; link the project first
 pnpm demo:web                                # static web demo with placeholder Shorts (what Vercel builds)
 ```
@@ -155,6 +157,16 @@ pnpm demo:web                                # static web demo with placeholder 
 - **Share cards** (`shared/ShareSheet.tsx`): a proverb, phrase or story quote can be shared as a picture in three shapes, drawn on the phone (`react-native-view-shot`, `expo-sharing`); nothing is uploaded. The web build shares words only.
 - **Links open the app** when it is installed: `app.config.ts` adds the share host from `EXPO_PUBLIC_SHARE_BASE_URL`. It only works once `site.ts` has the Apple team id and the Android signing fingerprint, which the site serves under `/.well-known/`.
 - Facts have a share page but no screen of their own in the app; a fact link opens the facts list.
+
+## Launch readiness (Phase 7a)
+
+- **Crash reports** (`crash/`): Sentry, started only for readers aged 13 and over and only when `EXPO_PUBLIC_SENTRY_DSN` is set. Never in kid-safe mode. Crashes only: no reader id, no request data, no breadcrumbs, no replay, no screenshots. The web build sends nothing. Source maps are not uploaded yet (`SENTRY_DISABLE_AUTO_UPLOAD` in `eas.json`), so reports show compiled code until a build token is set up in EAS.
+- **Error screen** (`shell/ErrorScreen.tsx`): the app's root layout exports it as `ErrorBoundary`. It stands outside the app's own setup, so it uses plain colours.
+- **Apple and Google sign-in** (`account/providers.ts`) are built and switched off (`signIn` in the app config). They need the providers set up in Supabase. Apple's must be offered wherever Google's is.
+- **Legal links** appear in Profile and on the paywall once `legal` in the app config has addresses. In kid-safe mode they are shown as text, not links.
+- **No placeholders:** `test/placeholders.test.ts` fails if any screen says it is unfinished. `npm run launch:check` fails while published content reads like a stand-in or falls short of the launch numbers.
+- **Accessibility:** decorative pictures take `accessible={false} accessibilityLabel=""` (expo-image ignores `alt` on the web); a progress bar needs a label; a radio choice needs `aria-checked`.
+- **What each store form should say** is in `docs/store/data-collected.md`. Update it with any change that collects something new.
 
 ## Explore
 

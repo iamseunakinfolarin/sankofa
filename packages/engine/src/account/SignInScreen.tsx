@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { appleAvailable } from './providers';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useApp } from '../config/app';
 import { Notice } from '../shared/Notice';
@@ -8,7 +9,8 @@ import { useAccount } from './Account';
 
 /** Sign in with an email address and a six-digit code. There is no password. */
 export function SignInScreen() {
-  const { light, fonts } = useApp().theme;
+  const app = useApp();
+  const { light, fonts } = app.theme;
   const router = useRouter();
   const account = useAccount();
   const [email, setEmail] = useState('');
@@ -27,6 +29,20 @@ export function SignInScreen() {
     else then();
   };
   const address = email.trim().toLowerCase();
+  // Apple's sheet exists on iPhones only. Apple requires it wherever another company's sign-in is offered.
+  const [withApple, setWithApple] = useState(false);
+  useEffect(() => {
+    if (app.signIn.apple) void appleAvailable().then(setWithApple);
+  }, [app.signIn.apple]);
+  const other = async (provider: 'apple' | 'google') => {
+    setBusy(true);
+    setProblem(null);
+    const result = await account.signInWith(provider).catch(() => 'Something went wrong. Check your connection and try again.');
+    setBusy(false);
+    if (result === null) leave();
+    else if (result) setProblem(result);
+  };
+  const outline = [styles.button, { backgroundColor: 'transparent', borderWidth: 1, borderColor: light.accent, opacity: busy ? 0.4 : 1 }];
   const input = [styles.input, { color: light.text, borderColor: light.accent, backgroundColor: light.surface, fontFamily: fonts.ui }];
   const button = (enabled: boolean) => [styles.button, { backgroundColor: light.accent, opacity: enabled && !busy ? 1 : 0.4 }];
 
@@ -111,6 +127,21 @@ export function SignInScreen() {
               </Text>
             </>
           )}
+          {sentTo === null && (withApple || app.signIn.google) ? (
+            <View style={{ gap: 10, marginTop: 6 }}>
+              <Text style={[styles.small, { color: light.textMuted, fontFamily: fonts.ui }]}>Or</Text>
+              {withApple ? (
+                <Pressable onPress={() => void other('apple')} disabled={busy} style={outline} accessibilityRole="button" testID="sign-in-apple">
+                  <Text style={[styles.buttonText, { color: light.accent, fontFamily: fonts.uiBold }]}>Continue with Apple</Text>
+                </Pressable>
+              ) : null}
+              {app.signIn.google ? (
+                <Pressable onPress={() => void other('google')} disabled={busy} style={outline} accessibilityRole="button" testID="sign-in-google">
+                  <Text style={[styles.buttonText, { color: light.accent, fontFamily: fonts.uiBold }]}>Continue with Google</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
           {problem ? (
             <Text style={[styles.body, { color: light.emphasis, fontFamily: fonts.ui }]} accessibilityRole="alert" testID="sign-in-problem">
               {problem}

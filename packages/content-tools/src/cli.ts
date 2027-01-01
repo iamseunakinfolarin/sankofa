@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { check } from './check.ts';
+import { launchReadiness } from './launch.ts';
 import { SupabaseDb } from './db.ts';
 import { ContentError, ingest } from './ingest.ts';
 import { R2Store } from './media.ts';
@@ -79,8 +80,30 @@ async function main(): Promise<void> {
     for (const line of report.unpublished) console.log(`  ${line}`);
     console.log(`Days without a schedule in the next 30: ${report.missingScheduleDays.length}`);
     if (report.problems.length > 0) process.exitCode = 1;
+  } else if (command === 'launch') {
+    const report = await launchReadiness(database());
+    for (const line of report.lines) console.log(`${line.ok ? 'yes' : 'NO '}  ${line.name}: ${line.have} of ${line.need}`);
+    console.log(report.problems.length ? `Problems (${report.problems.length}):` : 'No problems found.');
+    for (const line of report.problems) console.log(`  ${line}`);
+    console.log(report.ready ? 'Ready: three months of content is loaded.' : 'Not ready for release yet.');
+    if (!report.ready) process.exitCode = 1;
+  } else if (command === 'growth') {
+    const db = database();
+    const table = (rows: Record<string, unknown>[], columns: string[]) => {
+      if (rows.length === 0) return console.log('  nothing recorded yet');
+      const width = columns.map((c) => Math.max(c.length, ...rows.map((r) => String(r[c] ?? '').length)));
+      const line = (cells: string[]) => console.log('  ' + cells.map((cell, i) => cell.padEnd(width[i]!)).join('  '));
+      line(columns);
+      for (const row of rows) line(columns.map((c) => String(row[c] ?? '')));
+    };
+    console.log('By source and campaign (readers aged 13 and over; children are never counted):');
+    const bySource = (await db.select('growth_report')).sort((a, b) => Number(b.installs) - Number(a.installs) || Number(b.link_opened) - Number(a.link_opened));
+    table(bySource, ['source', 'campaign', 'link_opened', 'installs', 'first_story_read', 'day7_return', 'trial_started', 'subscribed']);
+    console.log('By week:');
+    const byWeek = (await db.select('growth_weekly')).sort((a, b) => String(b.week).localeCompare(String(a.week))).slice(0, 12);
+    table(byWeek, ['week', 'link_opened', 'new_readers', 'first_story_read', 'trial_started', 'subscribed']);
   } else {
-    console.log('Commands: ingest <folder> | publish <slug> [more slugs] [--undo] | check');
+    console.log('Commands: ingest <folder> | publish <slug> [more slugs] [--undo] | check | launch | growth');
     process.exitCode = 1;
   }
 }

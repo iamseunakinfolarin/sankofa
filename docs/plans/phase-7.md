@@ -1,6 +1,6 @@
 # Phase 7 plan: Launch
 
-Status: waiting for approval. No application code is written until this is approved.
+Status: approved 1 January 2027. Part 7a is built; section 9 lists what changed. Parts 7b and 7c need the accounts, legal text and content.
 
 From the brief: "Store listings, icons, privacy and terms, crash reporting, analytics funnel, accessibility and speed pass, TestFlight and Play internal testing."
 
@@ -102,3 +102,19 @@ Each has my recommendation first.
 ## 8. One new setting name
 
 Crash reporting with Sentry needs one public value, the address crash reports are sent to. The brief says the environment names are exact and not to be added to, so **I need your approval to add `EXPO_PUBLIC_SENTRY_DSN`.** It is not a secret. If you prefer no new name, the value can live in the app's config file instead.
+
+## 9. Part 7a: what was built, and what changed
+
+Approved 1 January 2027 with all six recommendations, including the new setting name `EXPO_PUBLIC_SENTRY_DSN`.
+
+Built: crash reporting, the error screen, the funnel report and weekly view, the accessibility fixes, the speed measurements, the placeholder checks, legal links, splash screen and store build settings, Apple and Google sign-in, and the store privacy facts (`docs/store/data-collected.md`).
+
+- **Crash reporting has never sent a report.** It needs a Sentry project and a build on a phone. It compiles into both phone bundles and adds about 2 MB to each.
+- **Crash reports will show compiled code** until source maps are uploaded, which needs a Sentry build token kept in EAS. That is a secret with a new name, so I have not added it; it is a decision for part 7b.
+- **Apple and Google sign-in have never run.** They are switched off until the providers exist.
+- **The error screen has not been seen on screen.** Nothing in the app crashes on demand.
+- **Accessibility:** the automated audit found three kinds of problem on 15 screens (plan choices not announced as selected, pictures with no description, unnamed progress bars). All fixed; the audit now finds none. VoiceOver and TalkBack have not been tried.
+- **Text size** follows the phone's setting with no upper limit. Very large settings have not been checked for broken layouts.
+- **Speed**, measured in a browser slowed four times: Today's first card in about 1.0 s (1.4 s cold), the first Short frame in about 1.0 s, a story's text in about 1.0 s. All inside the targets, so nothing was changed. Phone numbers are still to be measured.
+- **Privacy and terms pages are not written.** Profile shows no legal section until they are.
+- **The icon and splash art are the existing stand-ins.**
