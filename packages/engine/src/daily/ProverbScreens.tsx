@@ -96,6 +96,7 @@ export function ProverbScreen() {
             <ItemActions
               item={{ type: 'proverb', id: proverb.id, slug: proverb.slug, text: proverb.original_text, detail: proverb.translation }}
               shareMessage={`${proverb.original_text}\n“${proverb.translation}”\n${proverbOrigin(proverb)}`}
+              card={{ kicker: proverbOrigin(proverb), text: proverb.original_text, second: proverb.translation }}
             />
             {proverb.meaning ? (
               <View style={[styles.section, { borderTopColor: light.border }]}>

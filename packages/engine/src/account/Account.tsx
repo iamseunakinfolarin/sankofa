@@ -192,8 +192,18 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         return error ? reason(error.message) : null;
       },
       verifyCode: async (email, code) => {
+        const before = (await client.auth.getSession()).data.session;
         const { data, error } = await client.auth.verifyOtp({ email, token: code, type: 'email' });
         if (error || !data.user) return 'That code did not work. Check it, or ask for a new one.';
+        // The hidden reader this phone had until now is no longer needed: remove it, so one
+        // person is not counted as two. What the phone remembers is sent again for the account.
+        if (before?.user.is_anonymous && before.user.id !== data.user.id) {
+          const old = createClient(supabaseUrl!, supabasePublishableKey!, {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+            global: { headers: { Authorization: `Bearer ${before.access_token}` } },
+          });
+          void old.rpc('delete_my_account').then(() => {}, () => {});
+        }
         // The account's only profile data: the age group.
         await client.from('profiles').upsert({ user_id: data.user.id, age_band: '13_plus' }, { onConflict: 'user_id', ignoreDuplicates: true });
         return null;

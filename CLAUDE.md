@@ -29,6 +29,8 @@ apps/sankofa/            The app: config, theme, route stubs, content manifests
 packages/engine/         Everything shared: screens, player, data access, theme types
   supabase/migrations/   The schema. Every app's Supabase project runs these
   supabase/functions/    Edge functions (the RevenueCat webhook)
+apps/sankofa-share/      Sankofa's share site (Next.js): settings and one-line route files
+packages/share-site/     The share site's pages, shared by every app
 packages/content-tools/  content:ingest, content:publish, content:check (Node, holds secrets)
   dev/                   Builds the static web demo's files (no Supabase or R2 needed)
 docs/                    plans/, content-format.md
@@ -139,6 +141,20 @@ pnpm demo:web                                # static web demo with placeholder 
 - The paywall (`subscription/PaywallScreen.tsx`) states price, trial, renewal and how to cancel. No countdowns, no pressure wording.
 - Supabase's advisor warns about each `security definer` function here. They are meant: each answers one lock question as the owner and returns only what the caller may know.
 - **Not built yet:** the media lock (a Worker in front of `paid/` files; needs the R2 bucket), Apple and Google sign-in, a real purchase.
+
+## Sharing and growth (Phase 6b)
+
+- **Share site.** `packages/share-site` holds the pages; `apps/sankofa-share` is Sankofa's site: `site.ts` (name, colours, store details) and route files that re-export. Deploy it as its own Vercel project with root directory `apps/sankofa-share`, at the address in `EXPO_PUBLIC_SHARE_BASE_URL`. It reads the same `EXPO_PUBLIC_` settings as the app and needs no secret.
+- A page is `/<type>/<slug>` for story, short, proverb, phrase, person and fact. It shows only what `share_preview()` returns: a story's opening, a Short's poster, never paid text or media. `/<type>/<slug>/card` is the picture link previews show.
+- The site sets no cookie, stores nothing in the browser and loads nothing from third parties. It adds one to a daily total per link source (`link_opens`); crawlers are not counted.
+- **Sources.** A link carries `?s=<source>&c=<campaign>` (or the utm names): lower-case letters, digits, `-` and `_`, 40 at most, for example `?s=sahara-web&c=launch`. Anything else is ignored.
+- **Attribution** (`growth/Growth.tsx`): the first source a phone sees is kept (`ps:growth`) and recorded once against the reader (`record_attribution`). It comes from the link that opened the app and, on Android, from the Play Store's install referrer. Apple passes nothing at install; iPhone installs per campaign are read from App Store Connect.
+- **Conversion events:** `track('open')` once a day and `track('first_story')` once. Trials and purchases come from the webhook. `growth_report` (service role only) gives link opens, installs, first story read, day-7 return, trials and subscriptions per source and campaign.
+- **None of this runs in kid-safe mode**: no link is read, nothing is kept on the phone, nothing is sent. The functions refuse a caller with no session.
+- When a reader with a hidden session signs in, the hidden reader is deleted so one person is not counted twice.
+- **Share cards** (`shared/ShareSheet.tsx`): a proverb, phrase or story quote can be shared as a picture in three shapes, drawn on the phone (`react-native-view-shot`, `expo-sharing`); nothing is uploaded. The web build shares words only.
+- **Links open the app** when it is installed: `app.config.ts` adds the share host from `EXPO_PUBLIC_SHARE_BASE_URL`. It only works once `site.ts` has the Apple team id and the Android signing fingerprint, which the site serves under `/.well-known/`.
+- Facts have a share page but no screen of their own in the app; a fact link opens the facts list.
 
 ## Explore
 

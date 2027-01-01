@@ -1,3 +1,4 @@
+import { ShareSheet, type CardContent } from '../shared/ShareSheet';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -101,7 +102,7 @@ export function LanguageFilter({
 }
 
 /** Save and Share for one proverb, phrase or fact. */
-export function ItemActions({ item, shareMessage }: { item: Omit<SavedItem, 'at'>; shareMessage: string }) {
+export function ItemActions({ item, shareMessage, card }: { item: Omit<SavedItem, 'at'>; shareMessage: string; card?: CardContent }) {
   const app = useApp();
   const { light, fonts } = app.theme;
   const { isSaved, toggle } = useSavedItems();
@@ -112,9 +113,12 @@ export function ItemActions({ item, shareMessage }: { item: Omit<SavedItem, 'at'
     return () => clearTimeout(timer);
   }, [note]);
   const saved = isSaved(item.type, item.slug);
+  const [sheet, setSheet] = useState(false);
+  const link = shareLink(app.backend.shareBaseUrl, item.type, item.slug);
+  const message = `${shareMessage}\n\n${app.name}${link ? `\n${link}` : ''}`;
   const share = async () => {
-    const link = shareLink(app.backend.shareBaseUrl, item.type, item.slug);
-    const result = await shareText(`${shareMessage}\n\n${app.name}${link ? `\n${link}` : ''}`);
+    if (card) return setSheet(true);
+    const result = await shareText(message);
     if (result !== 'shared') setNote(result === 'copied' ? 'Copied' : 'Could not share');
   };
   return (
@@ -134,6 +138,7 @@ export function ItemActions({ item, shareMessage }: { item: Omit<SavedItem, 'at'
         <Text style={{ color: light.accent, fontFamily: fonts.uiBold, fontSize: 14 }}>Share</Text>
       </Pressable>
       {note ? <Text style={{ color: light.textMuted, fontFamily: fonts.ui, fontSize: 13 }}>{note}</Text> : null}
+      {card ? <ShareSheet visible={sheet} onClose={() => setSheet(false)} content={card} message={message} /> : null}
     </View>
   );
 }

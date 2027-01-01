@@ -1,3 +1,6 @@
+import { noteStoryFinished } from '../growth/Growth';
+import { ShareSheet } from '../shared/ShareSheet';
+import { shareLink } from '../shared/share';
 import type React from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -124,6 +127,7 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
       const { content, viewport } = layout.current;
       if (!content || !viewport || content > viewport || story.is_locked) return;
       latest.current = { ...latest.current, position: 1, done: true };
+      noteStoryFinished();
       setProgress(1);
       saveRef.current();
     }, 1500);
@@ -139,7 +143,10 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
     if (room <= 0 || !restored.current) return;
     const position = Math.min(1, Math.max(0, contentOffset.y / room));
     latest.current.position = position;
-    if (position >= 0.97 && !locked.current) latest.current.done = true;
+    if (position >= 0.97 && !locked.current) {
+      latest.current.done = true;
+      noteStoryFinished();
+    }
     setProgress(position);
     if (Date.now() - latest.current.saved > 1500) saveRef.current();
   }, []);
@@ -153,22 +160,10 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
   const proverbs = story.proverbs ?? [];
   const selectedBlock = blocks.find((b) => b.id === selected);
   const quoteText = selectedBlock && selectedBlock.type !== 'image' ? plainText(selectedBlock.text) : '';
-  const shareQuote = async () => {
-    const link = app.backend.shareBaseUrl ? `\n${app.backend.shareBaseUrl.replace(/\/+$/, '')}/story/${story.slug}` : '';
-    const message = `“${quoteText}”\n\n${story.title}, ${app.name}${link}`;
-    try {
-      await Share.share({ message });
-    } catch {
-      // Desktop browsers have no share sheet: copy the quote instead.
-      const clipboard = Platform.OS === 'web' ? globalThis.navigator?.clipboard : undefined;
-      if (clipboard) {
-        await clipboard.writeText(message).then(
-          () => flash('Copied'),
-          () => flash('Could not share'),
-        );
-      } else flash('Could not share');
-    }
-  };
+  const [quoteSheet, setQuoteSheet] = useState(false);
+  const quoteLink = shareLink(app.backend.shareBaseUrl, 'story', story.slug);
+  const quoteMessage = `“${quoteText}”\n\n${story.title}, ${app.name}${quoteLink ? `\n${quoteLink}` : ''}`;
+  const shareQuote = () => setQuoteSheet(true);
 
   const list = siblings.state.status === 'ready' ? siblings.state.data : [];
   const next = list[list.findIndex((s) => s.slug === story.slug) + 1];
@@ -330,6 +325,14 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
         ) : null}
       </ScrollView>
 
+      {quoteText ? (
+        <ShareSheet
+          visible={quoteSheet}
+          onClose={() => setQuoteSheet(false)}
+          content={{ kicker: story.pillar_name ?? '', text: `“${quoteText}”`, credit: story.title }}
+          message={quoteMessage}
+        />
+      ) : null}
       {selectedBlock && quoteText ? (
         <View style={[styles.actions, { backgroundColor: light.accent, bottom: insets.bottom + 16 }]} testID="quote-actions">
           <ActionButton

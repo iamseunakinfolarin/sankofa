@@ -3,6 +3,7 @@ import { useFonts } from "expo-font";
 import { Stack } from "expo-router/stack";
 import { StatusBar } from "expo-status-bar";
 import { AccountProvider } from "../account/Account";
+import { GrowthTracker } from "../growth/Growth";
 import { AgeScreen } from "../account/AgeScreen";
 import { AppProvider, type AppConfig } from "../config/app";
 import { useAgeBand } from "../device/age";
@@ -23,6 +24,7 @@ export function AppRoot({ app }: { app: AppConfig }) {
         <AgeScreen onAnswer={setBand} />
       ) : (
         <AccountProvider>
+          <GrowthTracker />
           <Stack screenOptions={{ headerShown: false }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen

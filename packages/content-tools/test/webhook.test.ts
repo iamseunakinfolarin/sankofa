@@ -45,7 +45,7 @@ describe('RevenueCat webhook', () => {
       assert.equal(reply.status, 200);
       assert.deepEqual(call, {
         p_event_id: 'evt-1', p_type: type, p_user_id: reader, p_product_id: 'annual',
-        p_expires_at: new Date(at + 7 * 86400000).toISOString(), p_event_at: new Date(at).toISOString(), p_ends_now: false, p_transfer_from: null,
+        p_expires_at: new Date(at + 7 * 86400000).toISOString(), p_event_at: new Date(at).toISOString(), p_ends_now: false, p_transfer_from: null, p_is_trial: true,
       });
     }
   });
@@ -86,5 +86,14 @@ describe('RevenueCat webhook', () => {
   test('a database failure asks RevenueCat to send the event again', async () => {
     const reply = await handleWebhook(`Bearer ${secret}`, JSON.stringify({ event: { ...base, type: 'RENEWAL' } }), { secret, apply: async () => { throw new Error('down'); } });
     assert.equal(reply.status, 500);
+  });
+  test('a trial purchase is marked as a trial, a paid one is not', async () => {
+    const seen: ApplyArgs[] = [];
+    const deps = { secret: 's3cret', apply: async (args: ApplyArgs) => (seen.push(args), 'applied') };
+    const send = (event: Record<string, unknown>) => handleWebhook('Bearer s3cret', JSON.stringify({ event }), deps);
+    const user = '11111111-1111-4111-8111-111111111111';
+    await send({ id: 't1', type: 'INITIAL_PURCHASE', app_user_id: user, product_id: 'a', period_type: 'TRIAL', event_timestamp_ms: 1, expiration_at_ms: 2 });
+    await send({ id: 't2', type: 'RENEWAL', app_user_id: user, product_id: 'a', period_type: 'NORMAL', event_timestamp_ms: 3, expiration_at_ms: 4 });
+    assert.deepEqual(seen.map((a) => a.p_is_trial), [true, false]);
   });
 });
