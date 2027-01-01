@@ -6,6 +6,17 @@ if (!name) {
   throw new Error('EXPO_PUBLIC_APP_NAME is not set. Copy .env.example to .env.local at the top of the repo and fill it in.');
 }
 
+// Share links open the app when it is installed. The share site must also name the app
+// (its .well-known files), which needs the Apple team id and the Android signing fingerprint.
+const shareHost = (() => {
+  try {
+    return process.env.EXPO_PUBLIC_SHARE_BASE_URL ? new URL(process.env.EXPO_PUBLIC_SHARE_BASE_URL).host : null;
+  } catch {
+    return null;
+  }
+})();
+const linkedPaths = ['story', 'short', 'proverb', 'phrase', 'person'];
+
 const config: ExpoConfig = {
   name,
   slug: 'sankofa',
@@ -15,9 +26,25 @@ const config: ExpoConfig = {
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
   // The identifier is permanent once the app is in a store.
-  ios: { supportsTablet: false, bundleIdentifier: 'com.primesphere.sankofa' },
+  ios: {
+    supportsTablet: false,
+    bundleIdentifier: 'com.primesphere.sankofa',
+    ...(shareHost ? { associatedDomains: [`applinks:${shareHost}`] } : {}),
+  },
   android: {
     package: 'com.primesphere.sankofa',
+    ...(shareHost
+      ? {
+          intentFilters: [
+            {
+              action: 'VIEW',
+              autoVerify: true,
+              data: linkedPaths.map((kind) => ({ scheme: 'https', host: shareHost, pathPrefix: `/${kind}/` })),
+              category: ['BROWSABLE', 'DEFAULT'],
+            },
+          ],
+        }
+      : {}),
     adaptiveIcon: {
       backgroundColor: '#F7F1E6',
       foregroundImage: './assets/android-icon-foreground.png',

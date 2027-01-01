@@ -11,6 +11,8 @@ export type ApplyArgs = {
   p_event_at: string | null;
   p_ends_now: boolean;
   p_transfer_from: string[] | null;
+  /** True when the period this event starts is a free trial. For the conversion report. */
+  p_is_trial: boolean;
 };
 
 export type WebhookDeps = {
@@ -68,6 +70,7 @@ export async function handleWebhook(authorization: string | null, rawBody: strin
     p_event_at: time(event.event_timestamp_ms),
     p_ends_now: false,
     p_transfer_from: null,
+    p_is_trial: event.period_type === 'TRIAL',
   };
 
   if (type === 'TRANSFER') {

@@ -122,6 +122,7 @@ export function PhraseScreen() {
             <ItemActions
               item={{ type: 'phrase', id: phrase.id, slug: phrase.slug, text: phrase.original_text, detail: phrase.literal_translation }}
               shareMessage={`${phrase.original_text} (${phrase.language_name})\n${phrase.literal_translation}`}
+              card={{ kicker: phrase.language_name, text: phrase.original_text, second: phrase.literal_translation }}
             />
           </ScrollView>
         );

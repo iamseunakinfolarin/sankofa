@@ -1,6 +1,6 @@
 # Phase 6 plan: Subscription and growth
 
-Status: approved 1 January 2027 with all eight recommendations. Part 6a is built; section 12 lists what changed. Part 6b is not started.
+Status: approved 1 January 2027 with all eight recommendations. Parts 6a and 6b are built; sections 12 and 13 list what changed.
 
 From the brief: "RevenueCat, paywall, trial, webhook, `access_grants`, signed URLs, server-side free limits, share-link web previews, attribution, share cards."
 Done when: "A sandbox purchase unlocks paid content; a share link opens the web preview and records its source on install."
@@ -163,3 +163,18 @@ The brief says the environment names are exact and not to be added to. The Worke
 - **Restoring a purchase under another account** moves the subscription to that account.
 - **The static web demo shows everything**, as if subscribed.
 - A Phase 5 test file had a type error that hid type-check results for the other packages. Fixed; all three packages now check clean.
+
+## 13. Part 6b: what was built, and what changed
+
+Built: the share site, link sources, attribution, conversion events and the report, share cards, and the settings that let links open the app.
+
+- **Facts and phrases also have share pages,** because the app already shares links to them.
+- **Share pictures on the web build are not made.** The phone apps make them; the browser version shares words and a link. Making the picture file has not run on a phone yet.
+- **Store buttons say "coming soon"** until the store listings exist. The store details go in `apps/sankofa-share/site.ts`.
+- **Links opening the app directly** is configured but cannot work until the Apple team id and Android signing fingerprint exist. Until then a link opens the share page, which has an "Open in the app" button.
+- **Install attribution has not been seen working.** It needs a real install from Google Play. Link-opened-the-app attribution was checked in a browser.
+- **iPhone installs are not attributed per reader** (decision 5). A reader who installs on iPhone and later taps a link is attributed then.
+- **"Installs" in the report means readers aged 13 and over who opened the app** with a session. Kid-safe readers are never counted, and readers are not counted at all while anonymous sign-ins are switched off.
+- **Day-7 return** means the reader opened the app on any day seven or more days after their first.
+- **The share site is not deployed.** It needs a Vercel project and the domain.
+- **Link previews were not tried in WhatsApp, X or Facebook's checkers,** which need the deployed site. The preview tags and picture were checked directly.

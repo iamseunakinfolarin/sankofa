@@ -264,4 +264,74 @@ describe('access: free and paid', { skip: adminUrl ? false : 'TEST_DATABASE_URL 
     await owner('delete from auth.users where id = $1', [eze]);
     assert.equal((await owner('select 1 from access_grants where user_id = $1', [eze])).rowCount, 0);
   });
+  test('share previews show every published item, but never the paid remainder', async () => {
+    const preview = async (type: string, slug: string) => (await as(null, 'select share_preview($1, $2) as p', [type, slug])).rows[0].p;
+    const story = await preview('story', 'test-story-2');
+    assert.equal(story.title, 'Test Story 2');
+    assert.equal(story.opening.filter((b: { type: string }) => b.type === 'paragraph').length, 1, 'a story gives its opening only');
+    assert.ok(story.sources.length >= 2);
+    const proverb = await preview('proverb', 'test-proverb-2');
+    assert.ok(proverb.title && proverb.summary);
+    assert.deepEqual(Object.keys(proverb).sort(), ['kicker', 'slug', 'summary', 'title', 'type'], 'no meaning, story or recording');
+    const person = await preview('person', 'paid-person');
+    assert.equal(person.title, 'Paid Person');
+    assert.equal(person.profile, undefined);
+    const short = await preview('short', 'test-short-1');
+    assert.ok(short.image_key);
+    assert.equal(short.video_key, undefined, 'a Short gives its poster, not its video');
+    assert.ok((await preview('phrase', 'test-phrase-1')).title);
+    assert.equal((await preview('phrase', 'test-phrase-1')).audio_key, undefined);
+    assert.ok((await preview('fact', 'test-fact-1')).title);
+    assert.equal(await preview('story', 'no-such-story'), null);
+    assert.equal(await preview('fact', 'test-fact-draft'), null, 'unpublished items have no page');
+    assert.equal(await preview('secrets', 'x'), null);
+  });
+
+  test('link opens are anonymous totals; attribution and events need a session', async () => {
+    const open = (type: string, slug: string, source: string | null, campaign: string | null = null) =>
+      as(null, 'select count_link_open($1, $2, $3, $4)', [type, slug, source, campaign], true);
+    await open('story', 'test-story-1', 'sahara-web', 'launch');
+    await open('story', 'test-story-1', 'sahara-web', 'launch');
+    await open('story', 'test-story-1', 'Sahara-YouTube');
+    await open('story', 'test-story-1', '<script>alert(1)</script>');
+    await open('story', 'test-story-1', null);
+    await open('story', 'no-such-story', 'sahara-web');
+    const rows = (await owner(`select source, campaign, opens from link_opens order by source, campaign`)).rows;
+    assert.deepEqual(rows, [
+      { source: '', campaign: '', opens: 2 },
+      { source: 'sahara-web', campaign: 'launch', opens: 2 },
+      { source: 'sahara-youtube', campaign: '', opens: 1 },
+    ]);
+    await assert.rejects(as(null, 'select * from link_opens'), /permission denied/);
+    await assert.rejects(as(bola, 'select * from growth_report'), /permission denied/);
+
+    // No session (which is every child): nothing can be recorded.
+    await assert.rejects(as(null, `select record_attribution('sahara-web')`), /permission denied/);
+    await assert.rejects(as(null, `select track('open')`), /permission denied/);
+
+    const attribute = async (user: string, source: string, campaign: string | null = null) =>
+      (await as(user, 'select record_attribution($1, $2) as r', [source, campaign], true)).rows[0].r;
+    assert.equal(await attribute(bola, 'sahara-web', 'launch'), true);
+    assert.equal(await attribute(bola, 'sahara-facebook'), false, 'the first source stays');
+    assert.equal(await attribute(carl, 'not a label!'), false);
+    assert.equal(await attribute(carl, 'sahara-youtube'), true);
+    assert.deepEqual((await owner(`select source, campaign from attribution where user_id = $1`, [bola])).rows, [{ source: 'sahara-web', campaign: 'launch' }]);
+    assert.equal((await as(carl, 'select 1 from attribution')).rowCount, 1, 'a reader sees only their own');
+
+    for (const kind of ['open', 'open', 'first_story', 'first_story', 'made-up']) await as(bola, 'select track($1, $2)', [kind, today], true);
+    assert.equal((await owner(`select count(*)::int as n from usage_events where user_id = $1 and kind in ('open', 'first_story', 'made-up')`, [bola])).rows[0].n, 2);
+    // Bola first opened eight days ago, and starts a trial that converts.
+    await owner(`insert into usage_events (user_id, kind, day) values ($1, 'open', $2)`, [bola, day(-8)]);
+    const at = (minutes: number) => new Date(Date.now() - minutes * 60000).toISOString();
+    const far = new Date(Date.now() + 30 * 86400000).toISOString();
+    assert.equal((await owner('select apply_subscription_event($1, $2, $3, $4, $5, $6, false, null, true) as r', ['g1', 'INITIAL_PURCHASE', bola, 'annual', far, at(9)])).rows[0].r, 'applied');
+    assert.equal((await owner('select apply_subscription_event($1, $2, $3, $4, $5, $6, false, null, false) as r', ['g2', 'RENEWAL', bola, 'annual', far, at(5)])).rows[0].r, 'applied');
+    await as(carl, 'select track($1, $2)', ['open', today], true);
+
+    const report = (await owner(`select * from growth_report where source like 'sahara%' order by source`)).rows;
+    assert.deepEqual(report, [
+      { source: 'sahara-web', campaign: 'launch', link_opened: 2, installs: 1, first_story_read: 1, day7_return: 1, trial_started: 1, subscribed: 1 },
+      { source: 'sahara-youtube', campaign: '', link_opened: 1, installs: 1, first_story_read: 0, day7_return: 0, trial_started: 0, subscribed: 0 },
+    ]);
+  });
 });

@@ -149,7 +149,7 @@ function ShortPlayer({
 
   const share = () => {
     const base = app.backend.shareBaseUrl?.replace(/\/+$/, '');
-    const link = base ? `${base}/shorts/${short.slug}` : null;
+    const link = base ? `${base}/short/${short.slug}` : null;
     void Share.share({ message: link ? `${short.title}\n${link}` : `${short.title}, on ${app.name}` }).catch(() => {});
   };
 
