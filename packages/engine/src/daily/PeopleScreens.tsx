@@ -44,7 +44,7 @@ export function PeopleScreen() {
                   testID={`person-card-${person.slug}`}
                 >
                   {portrait ? (
-                    <Image source={portrait} style={styles.cardPortrait} contentFit="cover" accessible={false} />
+                    <Image source={portrait} style={styles.cardPortrait} contentFit="cover" accessible={false} accessibilityLabel="" />
                   ) : (
                     <View style={[styles.cardPortrait, styles.noPortrait, { backgroundColor: light.border }]}>
                       <Ionicons name="person-outline" size={40} color={light.textMuted} />

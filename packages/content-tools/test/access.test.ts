@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { ingest } from '../src/ingest.ts';
 import { FolderStore } from '../src/media.ts';
+import { launchReadiness } from '../src/launch.ts';
 import { setPublished } from '../src/publish.ts';
 import { makeFixtureContent } from './fixtures.ts';
 import { createTestDatabase } from './pgdb.ts';
@@ -333,5 +334,21 @@ describe('access: free and paid', { skip: adminUrl ? false : 'TEST_DATABASE_URL 
       { source: 'sahara-web', campaign: 'launch', link_opened: 2, installs: 1, first_story_read: 1, day7_return: 1, trial_started: 1, subscribed: 1 },
       { source: 'sahara-youtube', campaign: '', link_opened: 1, installs: 1, first_story_read: 0, day7_return: 0, trial_started: 0, subscribed: 0 },
     ]);
+  });
+  test('launch readiness says no to placeholder content, and the weekly funnel adds up', async () => {
+    const report = await launchReadiness(t.db, new Date());
+    assert.equal(report.ready, false);
+    const stories = report.lines.find((l) => l.name === 'Stories')!;
+    assert.deepEqual([stories.have, stories.need, stories.ok], [5, 60, false]);
+    assert.ok(report.problems.some((p) => /Stories: "test-story-1" is published but reads like a stand-in/.test(p)));
+    // With small targets and no stand-in check to fail, the same content passes the counts.
+    const small = await launchReadiness(t.db, new Date(), { stories: 5, shorts: 5, proverbs: 1, phrases: 1, people: 2, facts: 1, scheduledDays: 0 });
+    assert.ok(small.lines.every((l) => l.ok));
+
+    const weeks = (await owner('select sum(link_opened)::int as links, sum(new_readers)::int as readers, sum(first_story_read)::int as stories, sum(trial_started)::int as trials, sum(subscribed)::int as paid from growth_weekly')).rows[0];
+    assert.deepEqual([weeks.links, weeks.readers, weeks.stories], [5, 2, 1]);
+    // Earlier tests in this file also record purchases.
+    assert.ok(weeks.trials >= 1 && weeks.paid >= 1);
+    await assert.rejects(as(bola, 'select * from growth_weekly'), /permission denied/);
   });
 });

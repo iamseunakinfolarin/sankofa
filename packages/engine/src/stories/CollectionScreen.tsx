@@ -41,7 +41,7 @@ export function CollectionScreen() {
         <Notice title="Nothing here" body="This collection has no published stories." />
       ) : (
         <ScrollView contentContainerStyle={styles.content} testID="collection">
-          {cover ? <Image source={cover} style={styles.cover} contentFit="cover" accessible={false} /> : null}
+          {cover ? <Image source={cover} style={styles.cover} contentFit="cover" accessible={false} accessibilityLabel="" /> : null}
           <View style={styles.head}>
             <Text style={[styles.kicker, { color: light.emphasis, fontFamily: fonts.uiBold }]}>
               {(collection?.pillar_name ?? state.data[0]!.pillar_name).toUpperCase()}

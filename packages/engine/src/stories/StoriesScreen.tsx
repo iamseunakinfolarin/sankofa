@@ -80,7 +80,7 @@ export function StoriesScreen() {
                   accessibilityLabel={`${collection.title}, ${collection.story_count} stories`}
                   testID={`collection-${collection.slug}`}
                 >
-                  {cover ? <Image source={cover} style={styles.cover} contentFit="cover" accessible={false} /> : null}
+                  {cover ? <Image source={cover} style={styles.cover} contentFit="cover" accessible={false} accessibilityLabel="" /> : null}
                   <View style={styles.cardText}>
                     <Text style={[styles.cardTitle, { color: light.text, fontFamily: fonts.display }]}>{collection.title}</Text>
                     {collection.description ? (

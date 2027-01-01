@@ -132,7 +132,8 @@ export function PaywallScreen() {
                     onPress={() => setChoice(id)}
                     style={[styles.plan, { backgroundColor: light.surface, borderColor: selected ? light.accent : light.border, borderWidth: selected ? 2 : 1 }]}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected }}
+                    accessibilityState={{ selected, checked: selected }}
+                    aria-checked={selected}
                     testID={`plan-${id}`}
                   >
                     <Text style={[styles.planName, { color: light.text, fontFamily: fonts.uiBold }]}>{id === 'annual' ? 'Yearly' : 'Monthly'}</Text>

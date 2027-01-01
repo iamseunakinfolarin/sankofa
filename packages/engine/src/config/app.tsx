@@ -32,7 +32,11 @@ export type AppConfig = {
   hiddenSession: boolean;
   /** RevenueCat's public app keys. Missing until the stores are set up. */
   purchases: { iosApiKey: string | undefined; androidApiKey: string | undefined };
-  /** Links shown on the paywall. Missing until the pages exist. */
+  /** Where crash reports go. Missing means no crash reporting. Never used in kid-safe mode. */
+  crashReports: { dsn: string | undefined };
+  /** Sign-in choices beside the email code. Off until the store accounts and Supabase providers are set up. */
+  signIn: { apple: boolean; google: boolean };
+  /** Links shown on the paywall and in Profile. Missing until the pages exist. */
   legal: { privacyUrl?: string; termsUrl?: string };
   /** The youngest age at which a reader may have an account. Younger readers get kid-safe mode. */
   minimumAccountAge: number;

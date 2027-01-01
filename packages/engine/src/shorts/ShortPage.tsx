@@ -48,7 +48,7 @@ export function ShortPage(props: Props) {
 
   return (
     <View style={[styles.page, { height, backgroundColor: app.theme.dark.background }]}>
-      {posterUrl ? <Image source={posterUrl} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} /> : null}
+      {posterUrl ? <Image source={posterUrl} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} accessibilityLabel="" /> : null}
       {near && videoUrl ? <ShortPlayer {...props} videoUrl={videoUrl} /> : null}
     </View>
   );
@@ -257,7 +257,7 @@ function ShortPlayer({
       </View>
       )}
 
-      <View style={styles.progressTrack} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
+      <View style={styles.progressTrack} accessibilityRole="progressbar" accessibilityLabel="How far through the Short you are" accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}>
         <View style={[styles.progressFill, { width: `${progress * 100}%`, backgroundColor: dark.accent }]} testID="progress" />
       </View>
 

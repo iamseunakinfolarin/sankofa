@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
+import { appleSignIn, googleSignIn } from './providers';
 import { ReaderProvider, useApp } from '../config/app';
 import { identifyBuyer } from '../subscription/purchases';
 import { useAgeBand } from '../device/age';
@@ -29,6 +30,8 @@ export type Account = {
   /** Emails a six-digit code. Returns a message for the reader when it could not be sent. */
   requestCode: (email: string) => Promise<string | null>;
   verifyCode: (email: string, code: string) => Promise<string | null>;
+  /** Sign in with Apple or Google. Null when it worked, '' when the reader backed out, otherwise what to tell them. */
+  signInWith: (provider: 'apple' | 'google') => Promise<string | null>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<string | null>;
 };
@@ -42,6 +45,7 @@ const OFF: Account = {
   waiting: false,
   requestCode: async () => 'Sign-in is not available.',
   verifyCode: async () => 'Sign-in is not available.',
+  signInWith: async () => 'Sign-in is not available.',
   signOut: async () => {},
   deleteAccount: async () => 'Sign-in is not available.',
 };
@@ -180,6 +184,19 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       // Today still counts as a day opened on this phone.
       setDeviceValue('days', [localDay()]);
     };
+    // After any sign-in: the account's only profile data is the age group. The hidden reader
+    // this phone had until now is removed, so one person is not counted as two; what the
+    // phone remembers is sent again for the account.
+    const settle = async (before: Session | null, id: string) => {
+      await client.from('profiles').upsert({ user_id: id, age_band: '13_plus' }, { onConflict: 'user_id', ignoreDuplicates: true });
+      if (before?.user.is_anonymous && before.user.id !== id) {
+        const old = createClient(supabaseUrl!, supabasePublishableKey!, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+          global: { headers: { Authorization: `Bearer ${before.access_token}` } },
+        });
+        void old.rpc('delete_my_account').then(() => {}, () => {});
+      }
+    };
     return {
       available: true,
       email: member ? (member.email ?? '') : null,
@@ -195,18 +212,19 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         const before = (await client.auth.getSession()).data.session;
         const { data, error } = await client.auth.verifyOtp({ email, token: code, type: 'email' });
         if (error || !data.user) return 'That code did not work. Check it, or ask for a new one.';
-        // The hidden reader this phone had until now is no longer needed: remove it, so one
-        // person is not counted as two. What the phone remembers is sent again for the account.
-        if (before?.user.is_anonymous && before.user.id !== data.user.id) {
-          const old = createClient(supabaseUrl!, supabasePublishableKey!, {
-            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-            global: { headers: { Authorization: `Bearer ${before.access_token}` } },
-          });
-          void old.rpc('delete_my_account').then(() => {}, () => {});
-        }
-        // The account's only profile data: the age group.
-        await client.from('profiles').upsert({ user_id: data.user.id, age_band: '13_plus' }, { onConflict: 'user_id', ignoreDuplicates: true });
+        await settle(before, data.user.id);
         return null;
+      },
+      signInWith: async (provider) => {
+        const before = (await client.auth.getSession()).data.session;
+        try {
+          const user = await (provider === 'apple' ? appleSignIn(client) : googleSignIn(client));
+          if (!user) return '';
+          await settle(before, user.id);
+          return null;
+        } catch {
+          return 'That did not work. Try again, or use your email.';
+        }
       },
       signOut: async () => {
         await client.auth.signOut({ scope: 'local' });

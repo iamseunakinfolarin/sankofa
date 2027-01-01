@@ -66,7 +66,7 @@ export function BrowseScreen() {
                       accessibilityRole={href ? 'button' : undefined}
                       testID={`browse-${item.item_type}-${item.item_slug}`}
                     >
-                      {image ? <Image source={image} style={item.item_type === 'short' ? styles.poster : styles.portrait} contentFit="cover" accessible={false} /> : null}
+                      {image ? <Image source={image} style={item.item_type === 'short' ? styles.poster : styles.portrait} contentFit="cover" accessible={false} accessibilityLabel="" /> : null}
                       <View style={{ flex: 1, gap: 3 }}>
                         <Text style={[item.item_type === 'fact' ? styles.fact : styles.title, { color: light.text, fontFamily: item.item_type === 'fact' ? fonts.body : fonts.display }]}>
                           {item.title}

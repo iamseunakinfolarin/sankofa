@@ -117,7 +117,7 @@ function CardBody({ kind, cards }: { kind: Kind; cards: TodayCards }) {
     return (
       <>
         <View style={styles.mediaRow}>
-          {poster ? <Image source={poster} style={styles.poster} contentFit="cover" accessible={false} /> : null}
+          {poster ? <Image source={poster} style={styles.poster} contentFit="cover" accessible={false} accessibilityLabel="" /> : null}
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={[styles.title, title]}>{short!.title}</Text>
             {short!.description ? <Text style={[styles.meta, muted]}>{short!.description}</Text> : null}
