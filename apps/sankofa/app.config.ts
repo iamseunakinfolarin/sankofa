@@ -14,9 +14,10 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
-  // No bundle identifier yet: it can never change after a store release, so it waits for the name checks.
-  ios: { supportsTablet: false },
+  // The identifier is permanent once the app is in a store.
+  ios: { supportsTablet: false, bundleIdentifier: 'com.primesphere.sankofa' },
   android: {
+    package: 'com.primesphere.sankofa',
     adaptiveIcon: {
       backgroundColor: '#F7F1E6',
       foregroundImage: './assets/android-icon-foreground.png',

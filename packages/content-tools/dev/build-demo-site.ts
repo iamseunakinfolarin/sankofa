@@ -37,14 +37,16 @@ async function main() {
     // The placeholder week names one fact that stays a draft, to show the fallback.
     for (const slug of report.facts.filter((f) => f !== 'test-fact-draft')) await setPublished(t.db, `fact:${slug}`, true);
 
-    // Read each view the way the app does: as the anonymous role.
+    // The demo shows everything, so the views are read as a subscriber would see them.
+    // (The views themselves only ever contain published items.)
     await mkdir(join(out, 'rest/v1'), { recursive: true });
     const client = await t.pool.connect();
-    await client.query('begin; set local role anon');
+    await client.query('begin; set local role service_role');
     const counts: string[] = [];
-    const views = ['shorts_feed', 'collections_list', 'stories_list', 'story_page', 'proverbs_list', 'phrases_list', 'facts_list', 'people_list', 'person_page'];
+    const views = ['shorts_feed', 'collections_list', 'stories_list', 'stories_catalog', 'story_page', 'proverbs_list', 'phrases_list', 'facts_list', 'people_list', 'person_page'];
     for (const view of views) {
       const { rows } = await client.query(`select * from ${view} order by slug`);
+      for (const row of rows) if ('is_locked' in row) row.is_locked = false;
       await writeFile(join(out, 'rest/v1', view), JSON.stringify(rows, null, 2) + '\n');
       counts.push(`${view} ${rows.length}`);
     }

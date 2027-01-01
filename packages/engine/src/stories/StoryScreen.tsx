@@ -23,6 +23,7 @@ import { Notice, OfflineBanner } from '../shared/Notice';
 import { plainText, RichText } from '../shared/RichText';
 import { HeaderButton, ScreenHeader } from '../shared/ScreenHeader';
 import { SourceList } from '../shared/SourceList';
+import { LockedCard } from '../subscription/Locked';
 import { PatternRule } from '../shell/PatternRule';
 
 /** The reader. */
@@ -121,7 +122,7 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
   useEffect(() => {
     const timer = setTimeout(() => {
       const { content, viewport } = layout.current;
-      if (!content || !viewport || content > viewport) return;
+      if (!content || !viewport || content > viewport || story.is_locked) return;
       latest.current = { ...latest.current, position: 1, done: true };
       setProgress(1);
       saveRef.current();
@@ -129,13 +130,16 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
     return () => clearTimeout(timer);
   }, []);
 
+  // A locked story shows only its opening, so reaching the end is not finishing it.
+  const locked = useRef(story.is_locked === true);
+  locked.current = story.is_locked === true;
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
     const room = contentSize.height - layoutMeasurement.height;
     if (room <= 0 || !restored.current) return;
     const position = Math.min(1, Math.max(0, contentOffset.y / room));
     latest.current.position = position;
-    if (position >= 0.97) latest.current.done = true;
+    if (position >= 0.97 && !locked.current) latest.current.done = true;
     setProgress(position);
     if (Date.now() - latest.current.saved > 1500) saveRef.current();
   }, []);
@@ -234,6 +238,13 @@ function Reader({ story, offline }: { story: StoryPage; offline: boolean }) {
             />
           ))
         )}
+        {story.is_locked ? (
+          <LockedCard
+            title="The rest of this story comes with a subscription"
+            body="The first story of every collection and the story of the day are free."
+            testID="story-locked"
+          />
+        ) : null}
 
         {story.short ? (
           <Pressable

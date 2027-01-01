@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ArchiveLock } from '../subscription/Locked';
 import { useApp } from '../config/app';
 import { useProverb, useProverbs, type Proverb } from '../data/daily';
 import { SourceList } from '../shared/SourceList';
@@ -49,6 +50,7 @@ export function ProverbsScreen() {
                 <Text style={[styles.kicker, { color: light.emphasis, fontFamily: fonts.uiBold }]}>{proverbOrigin(proverb).toUpperCase()}</Text>
               </Pressable>
             ))}
+          <ArchiveLock todays="Today's proverb" rest="The full archive of proverbs" />
         </ScrollView>
       )}
     </LoadedScreen>
@@ -69,6 +71,7 @@ export function ProverbScreen() {
       state={state}
       reload={reload}
       isEmpty={(proverb) => proverb === null}
+      paid
       emptyTitle="Proverb not found"
       emptyBody="It may have been removed."
     >

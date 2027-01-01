@@ -25,6 +25,15 @@ export type AppConfig = {
     /** Base URL of the share-link web site. */
     shareBaseUrl: string | undefined;
   };
+  /**
+   * Readers aged 13 and over who have not signed in get a session with a random id and
+   * nothing else, so the server can count free Shorts. Never created in kid-safe mode.
+   */
+  hiddenSession: boolean;
+  /** RevenueCat's public app keys. Missing until the stores are set up. */
+  purchases: { iosApiKey: string | undefined; androidApiKey: string | undefined };
+  /** Links shown on the paywall. Missing until the pages exist. */
+  legal: { privacyUrl?: string; termsUrl?: string };
   /** The youngest age at which a reader may have an account. Younger readers get kid-safe mode. */
   minimumAccountAge: number;
   /** Free limits. Counted on the server from Phase 6; listed here so each app can set its own. */
@@ -42,6 +51,16 @@ export function defineApp(config: AppConfig): AppConfig {
 }
 
 type AppContextValue = { app: AppConfig; client: SupabaseClient | null };
+
+/**
+ * The reader's own client, when there is one (13 and over only). Content is read through
+ * it so the server knows whose access to check. `version` changes when the reader or
+ * their access changes, and content is then read again.
+ */
+type Reader = { client: SupabaseClient | null; version: string };
+const ReaderContext = createContext<Reader>({ client: null, version: '' });
+export const ReaderProvider = ReaderContext.Provider;
+export const useReaderVersion = () => useContext(ReaderContext).version;
 
 const AppContext = createContext<AppContextValue | null>(null);
 
@@ -66,7 +85,9 @@ export function useApp(): AppConfig {
   return useAppContext().app;
 }
 
-/** The read-only content client, or null when the backend settings are missing. */
+/** The client content is read with: the reader's own when they have a session, otherwise the read-only one. Null when the backend settings are missing. */
 export function useContentClient(): SupabaseClient | null {
-  return useAppContext().client;
+  const reader = useContext(ReaderContext).client;
+  const content = useAppContext().client;
+  return reader ?? content;
 }

@@ -10,7 +10,7 @@ import { ShortPage } from './ShortPage';
 
 /** One Short on its own, opened from a story. */
 export function ShortScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
+  const { slug, today } = useLocalSearchParams<{ slug: string; today?: string }>();
   const { dark, fonts } = useApp().theme;
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -45,6 +45,7 @@ export function ShortScreen() {
           onToggleCaptions={() => setCaptionsOn(!captionsOn)}
           bottomInset={insets.bottom}
           showStoryLink={false}
+          freeToday={today === '1'}
         />
       ) : (
         <View style={styles.message}>

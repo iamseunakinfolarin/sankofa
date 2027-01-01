@@ -80,7 +80,11 @@ export function CollectionScreen() {
                     {mark && !mark.done && mark.position > 0.02 ? `  ·  ${Math.round(mark.position * 100)}% read` : ''}
                   </Text>
                 </View>
-                {mark?.done ? <Ionicons name="checkmark-circle" size={22} color={light.accent} accessibilityLabel="Read" /> : null}
+                {mark?.done ? (
+                  <Ionicons name="checkmark-circle" size={22} color={light.accent} accessibilityLabel="Read" />
+                ) : story.is_locked ? (
+                  <Ionicons name="lock-closed-outline" size={20} color={light.textMuted} accessibilityLabel="Subscribers" testID={`story-lock-${story.slug}`} />
+                ) : null}
               </Pressable>
             );
           })}

@@ -21,12 +21,14 @@ Also: nothing in the app says Sahara Reporters. The app name comes only from `EX
 
 ```
 apps/sankofa/            The app: config, theme, route stubs, content manifests
-  app.config.ts          Expo config (no bundle identifier yet, on purpose)
+  app.config.ts          Expo config. The identifier com.primesphere.sankofa is permanent
+  eas.json               EAS build profiles (development, ios-simulator, preview, production)
   src/sankofa.config.ts  defineApp(): name, theme, fonts, limits, prices
   src/app/               Expo Router routes. One-line re-exports of engine screens
   content/               JSON and Markdown only. Media files are gitignored
 packages/engine/         Everything shared: screens, player, data access, theme types
   supabase/migrations/   The schema. Every app's Supabase project runs these
+  supabase/functions/    Edge functions (the RevenueCat webhook)
 packages/content-tools/  content:ingest, content:publish, content:check (Node, holds secrets)
   dev/                   Builds the static web demo's files (no Supabase or R2 needed)
 docs/                    plans/, content-format.md
@@ -63,7 +65,7 @@ pnpm demo:web                                # static web demo with placeholder 
 - Database tests need any Postgres server to create a throwaway database on:
   `TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres pnpm test`. Without it they are skipped.
 - Install Expo libraries with `npx expo install <pkg>` from `apps/sankofa` so versions match the SDK, then add the same version to `packages/engine` `devDependencies` and `peerDependencies` if the engine imports it.
-- Builds use EAS (from Phase 6). Phase 1 to 5 run in Expo Go; every library so far is included in it. (`expo-notifications` works there for local reminders only, and warns about push on Android; that warning is expected.)
+- Builds use EAS (`eas build --profile development`). The app no longer runs fully in Expo Go: `react-native-purchases` needs a development build (in Expo Go the store is simply reported as unreachable). Phase 1 to 5 libraries are all in Expo Go. (`expo-notifications` works there for local reminders only, and warns about push on Android; that warning is expected.)
 
 ## Web demo
 
@@ -90,8 +92,8 @@ pnpm demo:web                                # static web demo with placeholder 
 
 ## Stories
 
-- Story text lives in `story_bodies`, apart from the `stories` row, so Phase 6 can lock paid text by changing one policy. Do not put story text back on `stories` or into a list view.
-- The app reads three views: `collections_list`, `stories_list` (no text) and `story_page` (one story with text, tags, sources and its Short).
+- Story text lives in `story_bodies`, apart from the `stories` row; its policy is the paid lock. Do not put story text back on `stories` or into a list view.
+- The app reads `collections_list`, `stories_catalog` (listings with `is_locked` for this reader) and `story_page` (one story with text or, when locked, its opening; tags, sources and its Short). `stories_list` is the plain listing other views build on; never add a per-reader column to it (the daily picks read it).
 - Block ids (`b1`, `b2`, ...) are permanent. Saved quotes and reading positions point at them. `assignBlockIds` in `content-tools/src/story.ts` keeps them across edits; never renumber.
 - Anything opened is kept on the device (`data/cache.ts`, keys start `psc:`) and shown when there is no network. Saves, quotes, reading positions and text size are kept on the device (`device/reading.ts`); a signed-in reader's also go to their account.
 - New screens are engine components; the app adds a one-line route file under `src/app/`.
@@ -107,7 +109,7 @@ pnpm demo:web                                # static web demo with placeholder 
 ## Today
 
 - The screen is `engine/src/today/TodayScreen.tsx`. It reads one row of the `today_cards` view: the row for the reader's own calendar day (`device/day.ts`, `data/today.ts`).
-- **The database picks the day's cards**, in `daily_cards(date)`: the `daily_schedule` row, and for any slot that is empty, missing or unpublished, the published items of that kind taking turns by date. Do not move picking into the app; Phase 6 limits free readers there.
+- **The database picks the day's cards**, in `daily_cards(date)`: the `daily_schedule` row, and for any slot that is empty, missing or unpublished, the published items of that kind taking turns by date. It runs as the owner so the picks are the same for free readers and subscribers. Readers cannot call it; they reach it through `today_cards`. Do not move picking into the app.
 - A reader can see the schedule only from yesterday to tomorrow. The static demo cannot move with the clock, so its `today_cards` file holds a year of days, worked out as the owner.
 - Opened cards and the reminder setting are on the device only (`ps:today:opened`, `ps:reminder`). Days opened (`ps:days`, a list of dates) and the favorite language (`ps:favoriteLanguage`) are on the device and, for a signed-in reader, in their account. A streak never warns or nags.
 - The daily reminder is a local notification the phone schedules for itself (`device/reminder.ts`). No push token is requested. Its wording is fixed. The web build has no reminder (`reminder.web.ts`).
@@ -117,11 +119,26 @@ pnpm demo:web                                # static web demo with placeholder 
 
 - **Age screen** (`account/AgeScreen.tsx`): shown by `AppRoot` instead of the app until answered. It asks the year of birth, keeps only `ps:ageBand` (`under_13` or `13_plus`) and never stores or sends the year. A year that might still be under the age counts as under. The age is `minimumAccountAge` in the app config.
 - **Kid-safe mode** is everything `useKidSafe()` guards. `AccountProvider` creates the only client that can hold a session, and only for `13_plus`; in kid-safe mode it does not exist, so nothing can sign in or write. Any new feature that writes to the server, identifies the reader, or links out of the app must check `useKidSafe()` / `useLinksOut()`. No analytics exist yet; when they arrive (Phase 6) they are for 13 and over only.
-- **Sign-in** is email plus a six-digit code (`signInWithOtp`, `verifyOtp`). Apple and Google come with Phase 6. The Supabase "Magic Link" email template must show `{{ .Token }}`.
+- **Sign-in** is email plus a six-digit code (`signInWithOtp`, `verifyOtp`). Apple and Google sign-in are not built yet (they need the store accounts). The Supabase "Magic Link" email template must show `{{ .Token }}`.
 - **Sync** (`account/sync.ts`) compares the phone, the account and the last agreed state (`ps:sync:base`), so offline changes are found at the next sync. To make something new follow the reader: give its device record the server id, add it to `Snapshot`, and to `ACCOUNT_VALUES` so sign-out clears it.
 - Sign-out clears the account's data from the phone. `delete_my_account()` deletes the caller's user and, by cascade, every row of theirs. It is a `security definer` function on purpose; Supabase's advisor warns about it and that warning is expected.
 - The database refuses a profile with any age band but `13_plus`.
 - **Trying accounts on one machine:** `packages/content-tools/dev/local-backend.ts` builds a database with placeholder content and two test readers; put PostgREST in front of it. Supabase's sign-in service is not part of that, so the email-code step can only be tried against the real project.
+
+## Free and paid (Phase 6a)
+
+- **The server decides.** `has_access()` is the one question: does the caller hold an `access_grants` row that covers now. The app's `account.access.subscribed` is for display only and unlocks nothing.
+- **What is free** (`20270101000000_access.sql`): every Today card, the first story of each collection (or `is_free`), every fact, and anything on a Today card from yesterday to tomorrow (`open_item_ids()`). Story text, proverbs, phrases and Great Africans outside that need access; the policies on `story_bodies`, `proverbs`, `phrases` and `people` enforce it. People who are only named in stories (`is_featured = false`) stay readable.
+- **A locked story** returns its opening (up to the first paragraph) with `is_locked = true`. A locked proverb, phrase or Great African is simply not returned; the screens show a lock instead of "not found" (`LoadedScreen paid`).
+- **Shorts: any three a day.** `start_short(short, day)` counts for any reader with a session; `subscription/access.ts` counts on the phone when there is none (kid-safe mode). The limit is `free_shorts_per_day()` in the database and `limits.freeShortsPerDay` in the app config; keep them equal. **The video files themselves are not locked per reader**: that would need an identifier for every reader, including children.
+- **Content is read with the reader's own client** when there is one (`ReaderProvider` in `config/app.tsx`), so the server knows whose access to check. `useCached` reads again when the reader or their access changes.
+- **Hidden session** (`hiddenSession` in the app config): a reader aged 13 or over who has not signed in gets an anonymous Supabase session, a random id with no email, so Shorts can be counted. It needs "Allow anonymous sign-ins" on in the Supabase project; if it is off the app counts on the phone. Nothing is synced for a hidden session. Never created in kid-safe mode. Subject to the legal check.
+- **Subscriptions** go through RevenueCat (`subscription/purchases.ts`; the web build has a stub). Buying changes nothing in the app: RevenueCat calls the `revenuecat-webhook` edge function, which calls `apply_subscription_event`, which writes `subscriptions` and one `access_grants` row per product. It is safe to repeat and to receive out of order. The buyer is identified to RevenueCat by their Supabase user id, so an account is needed to subscribe.
+- The webhook refuses every request until `REVENUECAT_WEBHOOK_SECRET` is set as a function secret, and is deployed with JWT checking off. In RevenueCat the webhook's authorization header is `Bearer <that secret>`.
+- **Kid-safe mode cannot buy.** The paywall explains and offers nothing to tap. Do not add a purchase path there before the legal check.
+- The paywall (`subscription/PaywallScreen.tsx`) states price, trial, renewal and how to cancel. No countdowns, no pressure wording.
+- Supabase's advisor warns about each `security definer` function here. They are meant: each answers one lock question as the owner and returns only what the caller may know.
+- **Not built yet:** the media lock (a Worker in front of `paid/` files; needs the R2 bucket), Apple and Google sign-in, a real purchase.
 
 ## Explore
 
@@ -132,7 +149,7 @@ pnpm demo:web                                # static web demo with placeholder 
 
 - Columns store keys, not URLs. The app builds URLs with `EXPO_PUBLIC_MEDIA_BASE_URL`.
 - Keys contain a content hash: `paid/shorts/<slug>/video.<hash>.mp4`. Same file, same key; changed file, new key.
-- `public/` is open. `paid/` will be locked behind an access check in Phase 6 (R2 signed URLs do not work on a custom domain, so that needs a Worker or token rules).
+- `public/` is open. `paid/` is to be locked by a Worker that asks the database whether the caller may see the item that owns the file (R2 signed URLs do not work on a custom domain). Not built yet: it needs the bucket.
 - Shorts are single MP4 files (H.264, AAC, 720x1280, about 1.8 Mbps, fast start). Ingest refuses files that are not fast start.
 
 ## Working rules

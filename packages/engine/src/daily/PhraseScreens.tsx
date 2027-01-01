@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ArchiveLock } from '../subscription/Locked';
 import { useApp } from '../config/app';
 import { usePhrase, usePhrases } from '../data/daily';
 import { ItemActions, LanguageFilter, LoadedScreen, PlayButton } from './parts';
@@ -56,6 +57,7 @@ export function PhrasesScreen() {
                 </Pressable>
               </View>
             ))}
+          <ArchiveLock todays="Today's phrase" rest="The full archive of phrases" />
         </ScrollView>
       )}
     </LoadedScreen>
@@ -76,6 +78,7 @@ export function PhraseScreen() {
       state={state}
       reload={reload}
       isEmpty={(phrase) => phrase === null}
+      paid
       emptyTitle="Phrase not found"
       emptyBody="It may have been removed."
     >

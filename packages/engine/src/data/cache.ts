@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { useContentClient } from '../config/app';
+import { useContentClient, useReaderVersion } from '../config/app';
 
 // Content the reader has already opened is kept on the device, so it can be read
 // again with no connection. Kept apart from the small preference store ("ps:")
@@ -35,6 +35,7 @@ export function useCached<T>(
   fetcher: (client: SupabaseClient) => Promise<T>,
 ): { state: Cached<T>; reload: () => void } {
   const client = useContentClient();
+  const version = useReaderVersion();
   const [state, setState] = useState<Cached<T>>(client ? { status: 'loading' } : { status: 'not-connected' });
   const [attempt, setAttempt] = useState(0);
 
@@ -67,7 +68,7 @@ export function useCached<T>(
     };
     // The fetcher is identified by the key: callers pass a new key when the request changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [client, key, attempt]);
+  }, [client, key, attempt, version]);
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
   return { state, reload };
