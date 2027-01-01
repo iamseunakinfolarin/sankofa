@@ -118,3 +118,9 @@ Built: crash reporting, the error screen, the funnel report and weekly view, the
 - **Speed**, measured in a browser slowed four times: Today's first card in about 1.0 s (1.4 s cold), the first Short frame in about 1.0 s, a story's text in about 1.0 s. All inside the targets, so nothing was changed. Phone numbers are still to be measured.
 - **Privacy and terms pages are not written.** Profile shows no legal section until they are.
 - **The icon and splash art are the existing stand-ins.**
+
+## 10. Part 7b, first step: drafts
+
+Drafted, not reviewed and not published: the privacy policy and terms (`docs/legal/`), with twelve questions for the lawyer, and the store listing text for both stores (`docs/store/listing.md`), checked against the stores' length limits.
+
+Two things the drafts promise that the code does not do yet: deleting hidden ids that go unused for 12 months, and a contact address for privacy requests. The pages are not on the share site and the app does not link to them; both wait for the lawyer.

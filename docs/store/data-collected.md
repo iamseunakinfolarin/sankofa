@@ -6,6 +6,8 @@ The facts behind Apple's privacy labels, Google's data safety form and the priva
 
 Nothing. No account, no session, no identifier, no analytics, no crash reports, no attribution, no purchases, no links out of the app. The phone keeps the age group (`under_13`), saves, reading positions and settings, and none of it leaves the phone. Content is fetched with the app's public key, the same for every reader.
 
+The servers that deliver content (Supabase, Cloudflare, and Vercel for the share site) see the IP address of every request, as any internet service does. The app does not record it against a reader. This is true for every reader, including children, and the privacy policy says so.
+
 ## Readers aged 13 and over
 
 | What | When | Linked to the reader | Why | Shared with |
@@ -38,3 +40,8 @@ Profile, "Delete my account" deletes the account and every row linked to it at o
 - **Data not linked to the reader:** crash data.
 - **Encryption:** standard HTTPS only, so the export compliance answer is "exempt".
 - **Settings still to make outside the code:** in Sentry, switch on "Prevent storing of IP addresses" and leave session replay off.
+
+## Not true yet
+
+- The draft privacy policy says an unused hidden id is deleted after 12 months. Nothing deletes them yet.
+- The drafts in `docs/legal/` have not been reviewed by a lawyer and are not published.
