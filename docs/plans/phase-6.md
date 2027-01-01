@@ -1,6 +1,6 @@
 # Phase 6 plan: Subscription and growth
 
-Status: waiting for approval. No application code is written until this is approved.
+Status: approved 1 January 2027 with all eight recommendations. Part 6a is built; section 12 lists what changed. Part 6b is not started.
 
 From the brief: "RevenueCat, paywall, trial, webhook, `access_grants`, signed URLs, server-side free limits, share-link web previews, attribution, share cards."
 Done when: "A sandbox purchase unlocks paid content; a share link opens the web preview and records its source on install."
@@ -149,3 +149,17 @@ Each has my recommendation first.
 ## 11. One new setting name
 
 The brief says the environment names are exact and not to be added to. The Worker needs to know where the database is; it can use the existing public names (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) and needs no secret. So **no new names are needed**. If that turns out wrong during the build, I will stop and ask before adding one.
+
+## 12. Part 6a: what changed during the build
+
+- **Shorts files are not locked per reader.** The three-a-day limit is counted by the server for any reader with a session and by the phone in kid-safe mode, and the app will not play a fourth. But the video files stay fetchable by someone who goes round the app, because refusing them would need an identifier for every reader, children included. Story text, proverbs, phrases and Great Africans are locked by the database itself.
+- **Locked proverbs, phrases and Great Africans are not listed at all** for a free reader. The library shows the free ones and a card saying the rest comes with a subscription. (Stories are listed with a lock mark, and open to a preview.)
+- **"Today's" means yesterday to tomorrow** by the server's clock, so a reader in any time zone has their day's picks free. A free reader can therefore open up to three days of proverbs and phrases at once.
+- **The media lock (the Worker) is not built.** It needs the R2 bucket. Until then nothing is stored under `paid/` in a real bucket anyway.
+- **Apple and Google sign-in are not built.** They need the store accounts and cannot be tried without them. Email codes remain the way to sign in.
+- **No purchase has been made.** The purchase code is written against RevenueCat's current library (12.5.2) and compiles, but the store cannot be reached from a browser or Expo Go, so it has never run.
+- **The hidden session has not run against the real project.** It needs "Allow anonymous sign-ins" switched on. Until then the app counts on the phone, which is what the browser check exercised.
+- **The webhook is deployed** to Sankofa's project and refuses everything until its secret is set.
+- **Restoring a purchase under another account** moves the subscription to that account.
+- **The static web demo shows everything**, as if subscribed.
+- A Phase 5 test file had a type error that hid type-check results for the other packages. Fixed; all three packages now check clean.

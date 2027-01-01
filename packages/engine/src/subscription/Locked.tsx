@@ -48,5 +48,9 @@ const styles = StyleSheet.create({
 export function ArchiveLock({ todays, rest }: { todays: string; rest: string }) {
   const subscribed = useAccount().access.subscribed;
   if (subscribed) return null;
-  return <LockedCard title={`${rest} comes with a subscription`} body={`${todays} is free, and changes every day.`} testID="archive-lock" />;
+  return (
+    <View style={{ paddingHorizontal: 20, paddingBottom: 24 }}>
+      <LockedCard title={`${rest} comes with a subscription`} body={`${todays} is free, and changes every day.`} testID="archive-lock" />
+    </View>
+  );
 }

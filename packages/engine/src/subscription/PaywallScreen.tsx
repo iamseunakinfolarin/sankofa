@@ -93,7 +93,7 @@ export function PaywallScreen() {
     n ? `All ${n.stories} stories, and every new one` : 'Every story, and every new one',
     'Shorts without a daily limit',
     n ? `The full archive: ${n.proverbs} proverbs and ${n.phrases} phrases with recordings` : 'The full archive of proverbs and phrases, with recordings',
-    n ? `All ${n.people} Great Africans` : 'Every Great African',
+    n && n.people > 1 ? `All ${n.people} Great Africans` : 'Every Great African',
   ];
 
   return (
